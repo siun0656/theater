@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>STORY TO STAGE · 우리들의 작은 극장</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&display=swap">
+<style>
+:root{
+  --wine:#6d1f2f; --wine2:#4e1320; --wine3:#8e2c3f; --navy:#1b2440; --navy2:#273256;
+  --ivory:#f8f2e6; --paper:#fffaf0; --gold:#c9a24b; --gold2:#e8d39c; --gold3:#f6ecd0;
+  --ink:#221a1c; --ink2:#4a3d40; --muted:#7d6f70; --line:#e7dcc6; --line2:#d6c6a6;
+  --sage:#6f8f72; --sage2:#e5eee3; --rose:#c85a5a; --rose2:#f7e3e1; --sky:#3f6fb0; --sky2:#e3ebf6;
+  --r:16px; --sh:0 8px 26px rgba(40,20,25,.10);
+  --font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --serif:"Gowun Batang","Nanum Myeongjo",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--ivory);color:var(--ink);font-family:var(--font);font-size:16px}
+body{background-image:radial-gradient(rgba(201,162,75,.08) 1px,transparent 1px);background-size:18px 18px;overscroll-behavior:none}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--wine3)}
+.hidden{display:none!important}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}.grow{flex:1}.col{display:flex;flex-direction:column;gap:10px}
+.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:12px}.center{text-align:center}.mt{margin-top:14px}.mt2{margin-top:24px}
+.serif{font-family:var(--serif)}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.3px}
+
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line2);font-weight:700;color:var(--ink);transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--wine);border-color:var(--wine);color:#fff8ea}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#2b1d05}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.sage{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.coral{background:var(--rose);border-color:var(--rose);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:36px;padding:0 12px;border-radius:10px;font-size:14px}
+.btn.xs{min-height:30px;padding:0 10px;border-radius:8px;font-size:13px}
+.btn.lg{min-height:58px;padding:0 26px;font-size:18px;border-radius:14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--gold3);color:#7a5a12}
+.chip.wine{background:var(--rose2);color:var(--wine)}.chip.navy{background:var(--sky2);color:var(--navy)}.chip.sage{background:var(--sage2);color:#3f6243}
+.chip.gray{background:#efe9df;color:var(--muted)}.chip.coral{background:var(--rose2);color:#a33}.chip.leaf{background:var(--sage2);color:#3f6243}.chip.sun{background:var(--gold3);color:#7a5a12}.chip.violet{background:#ece6f6;color:#5b3f99}
+input.inp,select.inp,textarea.inp{width:100%;border:1.5px solid var(--line2);border-radius:10px;padding:11px 13px;background:#fffdf8;outline:none}
+input.inp:focus,select.inp:focus,textarea.inp:focus{border-color:var(--wine3);box-shadow:0 0 0 3px rgba(142,44,63,.12)}
+textarea.inp{resize:vertical;min-height:80px;line-height:1.6}
+label.lab{font-size:14px;font-weight:700;color:var(--ink2);display:block;margin-bottom:6px}
+.card{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);padding:20px;border:1px solid var(--line)}
+.card.flat{box-shadow:none}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:var(--sh)}
+.toast.err{background:#a33}.toast.ok{background:#2f6b45}
+.modal-bg{position:fixed;inset:0;background:rgba(25,12,16,.5);z-index:5000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--paper);border-radius:20px;max-width:min(920px,96vw);width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal.wide{max-width:min(1200px,98vw)}
+.modal-h{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.modal-h h3{margin:0;font-size:20px;flex:1}
+.modal-b{padding:20px 22px;overflow:auto}
+.modal-f{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+
+/* ===== curtain & stage ===== */
+.curtain{background:repeating-linear-gradient(90deg,var(--wine2) 0 14px,var(--wine) 14px 34px,var(--wine3) 34px 42px,var(--wine) 42px 60px);position:relative}
+.valance{height:26px;background:radial-gradient(circle at 20px -6px,transparent 18px,var(--wine2) 19px) 0 0/40px 26px repeat-x}
+.spot{background:radial-gradient(ellipse at 50% 0%,rgba(255,240,200,.55),transparent 60%)}
+.join-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(180deg,var(--navy) 0,#121a30 100%)}
+.join-wrap{width:min(1000px,100%);display:grid;grid-template-columns:1.05fr 1fr;border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.join-stage{position:relative;min-height:540px;color:#fff8ea;padding:0;display:flex;flex-direction:column}
+.join-stage .inner{flex:1;margin:0 28px;border-radius:0 0 16px 16px;background:linear-gradient(180deg,#2a1d22,#3a2a24);position:relative;display:flex;flex-direction:column;justify-content:center;padding:30px;overflow:hidden}
+.join-stage .inner::before{content:"";position:absolute;left:10%;right:10%;top:-30%;height:120%;background:radial-gradient(ellipse at 50% 0%,rgba(255,236,190,.45),transparent 65%)}
+.join-stage h1{font-size:40px;margin:8px 0 6px;position:relative;color:var(--gold2)}
+.join-stage p{position:relative;opacity:.9;line-height:1.6;margin:0}
+.floor{height:60px;background:linear-gradient(180deg,#5a3b22,#3d2716);border-top:3px solid var(--gold)}
+.join-form{background:var(--paper);padding:40px 34px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.code-inp{font-size:32px;letter-spacing:10px;text-align:center;font-weight:800;height:68px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keypad button{height:50px;border-radius:12px;background:#f3ead8;font-size:22px;font-weight:800}
+
+.s-top{height:66px;display:flex;align-items:center;gap:10px;padding:0 18px;background:var(--navy);color:#fff8ea;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold)}
+.s-top .logo{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--gold2);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.navtab{min-height:42px;padding:0 12px;border-radius:10px;font-weight:700;color:#e8dfcf;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.navtab.on{background:var(--gold);color:#2b1d05}
+.navtab[disabled]{opacity:.35}
+.me{background:var(--wine);color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;white-space:nowrap}
+.s-main{padding:24px;max-width:1280px;margin:0 auto}
+
+/* ticket */
+.ticket{position:relative;background:var(--paper);border-radius:14px;border:1px solid var(--line);box-shadow:var(--sh);display:flex;text-align:left;overflow:hidden;min-height:150px}
+.ticket .stub{width:86px;background:var(--wine);color:var(--gold2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;border-right:2px dashed rgba(255,240,210,.5);flex:none}
+.ticket .stub b{font-size:30px;line-height:1}
+.ticket .stub span{font-size:11px;letter-spacing:2px;margin-top:4px}
+.ticket .body{padding:16px 18px;flex:1;display:flex;flex-direction:column;gap:6px}
+.ticket .body h3{margin:0;font-size:21px}
+.ticket .body p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+.ticket::before,.ticket::after{content:"";position:absolute;left:76px;width:20px;height:20px;border-radius:50%;background:var(--ivory)}
+.ticket::before{top:-10px}.ticket::after{bottom:-10px}
+.ticket.locked{opacity:.5}.ticket.done .stub{background:var(--sage)}
+.ticket.now{outline:3px solid var(--gold)}
+.tickets{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.hero{border-radius:22px;overflow:hidden;box-shadow:var(--sh)}
+.hero .stagein{background:linear-gradient(180deg,#2a1d22,#3b2b25);color:#fff8ea;padding:26px 30px;position:relative;margin:0 26px;border-radius:0 0 12px 12px}
+.hero .stagein::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% -20%,rgba(255,236,190,.35),transparent 60%)}
+.hero h1{margin:4px 0;font-size:32px;color:var(--gold2);position:relative}
+.hero .kick{font-weight:800;letter-spacing:3px;font-size:12px;color:var(--gold);position:relative}
+.hero p{position:relative;margin:4px 0 0;line-height:1.6;opacity:.92}
+.bar{height:10px;border-radius:99px;background:#eadfca;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--wine3));border-radius:99px}
+
+/* lesson pages */
+.lesson{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+.side-list{display:flex;flex-direction:column;gap:8px;position:sticky;top:86px}
+.side-list button{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:left;font-weight:700;display:flex;gap:10px;align-items:center}
+.side-list button.on{border-color:var(--wine3);background:var(--rose2)}
+.side-list button.ok i{background:var(--sage);color:#fff}
+.side-list i{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--gold3);display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.page{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:28px;min-height:520px;display:flex;flex-direction:column}
+.page .kick{font-size:12px;font-weight:800;color:var(--wine3);letter-spacing:2px}
+.page h2{font-size:30px;margin:6px 0 10px}
+.page .lead{display:inline-block;background:var(--gold3);border-left:4px solid var(--gold);padding:10px 14px;border-radius:8px;font-size:17px;margin-bottom:14px}
+.page p.txt{font-size:18px;line-height:1.8;margin:0 0 10px;word-break:keep-all}
+.page strong{color:var(--wine)}
+.page-foot{display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:16px;border-top:1px dashed var(--line2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cast{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.cast .av{width:56px;height:56px;border-radius:14px;background:var(--gold3);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.cast b{display:block;font-size:17px}.cast span{font-size:14.5px;color:var(--ink2);line-height:1.5}
+.scriptpaper{background:repeating-linear-gradient(#fffdf6 0 31px,#efe5cf 31px 32px);border:1px solid var(--line2);border-left:5px solid var(--wine3);border-radius:10px;padding:18px 20px;font-size:17px;line-height:32px;font-family:var(--serif)}
+.scriptpaper .sp{font-weight:700;color:var(--wine)}
+.scriptpaper .dir{color:var(--sky);font-style:normal}
+.scriptpaper .nar{display:block;background:rgba(201,162,75,.12);border-radius:6px;padding:0 8px;color:#6b5112}
+.hl-nar{background:rgba(201,162,75,.35)!important}.hl-dir{background:rgba(63,111,176,.18)}.hl-line{background:rgba(142,44,63,.12)}
+.elem-legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.elem-legend button{padding:8px 14px;border-radius:999px;font-weight:800;border:2px solid var(--line2);background:#fff}
+.elem-legend button.on{border-color:var(--wine);background:var(--rose2)}
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;border:1.5px solid var(--line2);font-size:16px}
+table.cmp th{background:var(--navy);color:#fff;padding:10px;text-align:left}
+table.cmp td{padding:10px;border-top:1px solid var(--line);background:#fff;vertical-align:top;line-height:1.55}
+table.cmp td:first-child{font-weight:800;background:#faf5ea;white-space:nowrap}
+.timeline{display:flex;flex-direction:column;gap:8px}
+.timeline .ev{display:flex;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.timeline .ev i{font-style:normal;background:var(--wine);color:#fff;border-radius:8px;padding:2px 8px;font-weight:800;height:fit-content;white-space:nowrap}
+.pick{padding:10px 14px;border-radius:10px;background:#fff;border:2px solid var(--line2);font-weight:700;text-align:left}
+.pick.sel{border-color:var(--wine3);background:var(--rose2)}.pick.good{border-color:var(--sage);background:var(--sage2)}.pick.bad{border-color:var(--rose);background:var(--rose2)}
+.summary{background:linear-gradient(135deg,var(--gold3),#fbf3df);border:1px solid var(--gold2);border-radius:14px;padding:16px;line-height:1.7;font-size:16.5px}
+.warnbox{background:var(--gold3);border:1px solid var(--gold2);border-radius:12px;padding:12px 14px;line-height:1.6;font-size:14px}
+
+/* quiz */
+.quiz{max-width:860px;margin:0 auto}
+.qcard{background:var(--paper);border-radius:20px;box-shadow:var(--sh);padding:28px;border:1px solid var(--line)}
+.qopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 18px;border-radius:14px;border:2px solid var(--line2);background:#fff;font-size:18px;font-weight:700;margin-bottom:10px;line-height:1.45}
+.qopt.sel{border-color:var(--wine3);background:var(--rose2)}.qopt.right{border-color:var(--sage);background:var(--sage2)}.qopt.wrong{border-color:var(--rose);background:#fbe1df}
+.qopt .mk{width:32px;height:32px;border-radius:9px;background:#f3ead8;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ox .qopt{justify-content:center;font-size:54px;height:130px}
+.fb{border-radius:14px;padding:16px 18px;line-height:1.65;margin-top:14px}.fb.ok{background:var(--sage2)}.fb.no{background:#fbe1df}
+.match-row{display:grid;grid-template-columns:220px 1fr;gap:10px;align-items:center;margin-bottom:10px}
+.match-row .l{font-weight:800;background:var(--navy);color:#fff;border-radius:12px;padding:12px;text-align:center}
+.qscript{background:#fffdf6;border:1px solid var(--line2);border-left:5px solid var(--wine3);border-radius:10px;padding:12px 16px;font-family:var(--serif);font-size:17px;line-height:1.8;margin-bottom:14px}
+
+/* workroom (collab script) */
+.work{display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start}
+.doc{background:#fffdf6;border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh);min-height:600px}
+.doc-head{padding:16px 22px;border-bottom:1px dashed var(--line2);display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:linear-gradient(180deg,#fff7e6,#fffdf6);border-radius:14px 14px 0 0}
+.doc-body{padding:18px 22px 40px}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.ln{display:grid;grid-template-columns:26px 150px 1fr 96px;gap:8px;align-items:flex-start;padding:6px 6px;border-radius:10px;position:relative}
+.ln:hover{background:#fbf4e4}
+.ln.editing-other{background:#eef3fb}
+.ln .gr{color:#c4b28c;cursor:grab;font-size:18px;padding-top:8px;text-align:center;touch-action:none;user-select:none}
+.ln select{border:1.5px solid var(--line2);border-radius:8px;padding:8px;background:#fff;font-weight:800;color:var(--wine);width:100%}
+.ln textarea{width:100%;border:1.5px solid transparent;border-radius:8px;padding:8px 10px;background:transparent;font-family:var(--serif);font-size:17px;line-height:1.6;resize:none;overflow:hidden;min-height:42px;outline:none}
+.ln textarea:focus{border-color:var(--wine3);background:#fff}
+.ln.dir textarea{color:var(--sky);font-style:italic}
+.ln.dir .tag{color:var(--sky)}
+.ln.nar textarea{background:rgba(201,162,75,.1)}
+.ln.scene{grid-template-columns:26px 1fr 96px}
+.ln.scene input{font-family:var(--serif);font-size:20px;font-weight:700;border:0;border-bottom:2px solid var(--gold);background:transparent;padding:6px 4px;outline:none;width:100%}
+.ln .tag{font-weight:800;font-size:13px;padding-top:10px;color:var(--wine)}
+.ln .who{font-size:11px;color:var(--muted);padding-top:4px;line-height:1.3;text-align:right}
+.ln .acts{display:none;gap:2px;position:absolute;right:4px;top:-14px;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:2px;z-index:3}
+.ln:hover .acts,.ln:focus-within .acts{display:flex}
+.ln .acts button{padding:4px 7px;font-size:13px;border-radius:6px}
+.ln .acts button:hover{background:var(--gold3)}
+.addbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding:12px;border:2px dashed var(--line2);border-radius:12px;background:#fffaf0}
+.presence{display:flex;gap:4px;flex-wrap:wrap}
+.presence span{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--sage2);color:#3f6243}
+.side-panel{display:flex;flex-direction:column;gap:14px;position:sticky;top:86px;max-height:calc(100vh - 100px);overflow:auto}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel h4{margin:0 0 10px;font-family:var(--serif);font-size:17px}
+.savest{font-size:13px;font-weight:700;color:var(--muted);padding:5px 10px;border-radius:99px;background:#f1e9d8;white-space:nowrap}
+.savest.ok{color:#2f6b45;background:var(--sage2)}.savest.ing{color:var(--wine);background:var(--rose2)}
+.todo{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:6px}
+.todo input[type=checkbox]{width:22px;height:22px;accent-color:var(--sage)}
+.todo .owner{margin-left:auto;font-size:12px;color:var(--muted)}
+.hist{font-size:13px;line-height:1.5;border-left:3px solid var(--gold2);padding-left:8px;margin-bottom:6px}
+
+/* audience */
+.aud-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.aud{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
+.aud .top{background:var(--navy);color:var(--gold2);padding:12px 16px;font-family:var(--serif);font-weight:700;display:flex;align-items:center;gap:8px}
+.aud .bd{padding:14px 16px}
+.aud.locked{opacity:.55}
+
+/* teacher */
+.t-shell{min-height:100vh;display:grid;grid-template-columns:240px 1fr;background:#f6f1e7}
+.t-side{background:var(--navy);color:#d8d0c0;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto;border-right:4px solid var(--wine)}
+.t-side .brand{color:var(--gold2);font-weight:800;letter-spacing:2px;padding:6px 10px 16px;font-size:15px;font-family:var(--serif)}
+.t-side .brand small{display:block;color:#9a92a6;font-weight:600;letter-spacing:0;margin-top:3px;font-family:var(--font)}
+.t-side button{text-align:left;padding:11px 12px;border-radius:10px;font-weight:700;color:#d8d0c0;display:flex;gap:10px;align-items:center}
+.t-side button.on,.t-side button:hover{background:var(--navy2);color:#fff}
+.t-main{padding:24px 28px;min-width:0}
+.t-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.t-head h1{font-size:24px;margin:0;flex:1;min-width:200px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#fff;border-radius:12px;padding:14px;border:1px solid var(--line)}
+.stat b{display:block;font-size:25px;font-family:var(--serif)}.stat span{font-size:12.5px;color:var(--muted);font-weight:700}
+table.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line);font-size:14px}
+table.tbl th{background:#faf5ea;text-align:left;padding:10px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbl td{padding:9px 10px;border-bottom:1px solid #f1eadb;vertical-align:middle}
+table.tbl tr.click{cursor:pointer}table.tbl tr.click:hover td{background:#fbf6ea}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#cfc4b0}
+.dot.g{background:var(--sage)}.dot.b{background:var(--sky)}.dot.y{background:var(--gold)}.dot.r{background:var(--rose)}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{padding:10px 13px;font-weight:800;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;font-size:14px}
+.tabs button.on{color:var(--wine);border-color:var(--wine)}
+.lvl{display:inline-flex;min-width:34px;height:34px;padding:0 6px;border-radius:10px;align-items:center;justify-content:center;font-weight:900}
+.lvl.상{background:var(--sage2);color:#3f6243}.lvl.중{background:var(--gold3);color:#7a5a12}.lvl.하{background:var(--rose2);color:#a33}
+.evi{background:#faf5ea;border-left:4px solid var(--wine3);border-radius:8px;padding:10px 12px;line-height:1.6;font-size:14.5px}
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.gcard .mem{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.numchip{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:10px;background:#f3ead8;font-weight:800;padding:0 6px;border:2px solid transparent}
+.numchip.on{background:var(--wine);color:#fff}
+.numchip.taken{opacity:.35}
+.bytes{font-weight:800;font-size:13px}.bytes.ok{color:#2f6b45}.bytes.over{color:#a33}.bytes.under{color:#b07a12}
+.footer-nick{position:fixed;right:10px;bottom:6px;font-size:11px;color:#a89a86;z-index:1;pointer-events:none}
+
+@media (max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.work{grid-template-columns:1fr}.side-panel{position:static;max-height:none}.ln{grid-template-columns:22px 120px 1fr 70px}}
+@media (max-width:820px){.join-wrap{grid-template-columns:1fr}.lesson{grid-template-columns:1fr}.side-list{position:static}.tickets{grid-template-columns:1fr}.t-shell{grid-template-columns:1fr}.t-side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.grid2,.grid3,.meta-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div class="footer-nick">시니나</div>
+<script type="module">
+'use strict';
+/* =====================================================================
+   STORY TO STAGE · 우리들의 작은 극장 (국어 5-2 6단원 「샬럿의 거미줄」)
+   단일 HTML · 제작: 시니나 · Firebase 프로젝트: theater-ecaa5
+   ===================================================================== */
+const FB_CONFIG = {
+  apiKey: "AIzaSyANCZtaCz8X-rPvMzMu_B1T6HgLd77vO5E",
+  authDomain: "theater-ecaa5.firebaseapp.com",
+  projectId: "theater-ecaa5",
+  storageBucket: "theater-ecaa5.firebasestorage.app",
+  messagingSenderId: "442332834900",
+  appId: "1:442332834900:web:2b0f6a0e07d8b80cf691c1",
+  measurementId: "G-XVG5Y9QCFF"
+};
+const ASSESS_ID = 'kor-5-2-6-theater';
+const QS = new URLSearchParams(location.search);
+const DEMO = QS.has('demo');
+
+/* ---------------- 작은 도구들 ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nl2br = s => esc(s).replace(/\n/g, '<br>');
+const rid = (n = 8) => Math.random().toString(36).slice(2, 2 + n) + Date.now().toString(36).slice(-3);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clone = o => JSON.parse(JSON.stringify(o));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmtTime = t => { if (!t) return '-'; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const byNo = (a, b) => (parseInt(a.id ?? a.no) || 0) - (parseInt(b.id ?? b.no) || 0);
+function debounce(fn, ms) { let t; const f = (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; f.flush = (...a) => { clearTimeout(t); return fn(...a); }; f.cancel = () => clearTimeout(t); return f; }
+function withTimeout(p, ms, label = 'timeout') { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(label)), ms))]); }
+function lsGet(k, d = null) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+function toast(msg, type = '') {
+  const el = document.createElement('div'); el.className = 'toast ' + type; el.textContent = msg;
+  $('#toast').appendChild(el); setTimeout(() => el.remove(), type === 'err' ? 4200 : 2600);
+}
+function modal({ title = '', body = '', actions = [], wide = false, onOpen = null, closable = true }) {
+  return new Promise(resolve => {
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal ${wide ? 'wide' : ''}"><div class="modal-h"><h3>${title}</h3>${closable ? '<button class="btn sm ghost" data-x>✕</button>' : ''}</div><div class="modal-b"></div>${actions.length ? '<div class="modal-f"></div>' : ''}</div>`;
+    const b = $('.modal-b', bg); if (typeof body === 'string') b.innerHTML = body; else b.appendChild(body);
+    const close = v => { bg.remove(); resolve(v); };
+    actions.forEach(a => { const btn = document.createElement('button'); btn.className = 'btn ' + (a.cls || ''); btn.textContent = a.label; btn.onclick = async () => { if (a.onClick) { const r = await a.onClick(bg); if (r === false) return; } close(a.value); }; $('.modal-f', bg).appendChild(btn); });
+    const x = $('[data-x]', bg); if (x) x.onclick = () => close(null);
+    document.body.appendChild(bg); if (onOpen) onOpen(bg, close);
+  });
+}
+const confirmBox = (title, msg, ok = '확인', cls = 'pri') => modal({ title, body: `<p style="line-height:1.7;margin:0">${msg}</p>`, actions: [{ label: '취소', value: false }, { label: ok, cls, value: true }] });
+
+function loadScript(src) {
+  return new Promise((res, rej) => { if ($(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
+}
+const LIBS = {
+  xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+  jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  qr: 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'
+};
+function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); }
+function downloadCSV(rows, name) { const csv = rows.map(r => r.map(c => { const s = String(c ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n'); downloadBlob(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), name); }
+async function downloadXLSX(sheets, name) {
+  try { await loadScript(LIBS.xlsx); const wb = XLSX.utils.book_new(); sheets.forEach(s => { const ws = XLSX.utils.aoa_to_sheet(s.rows); ws['!cols'] = s.rows[0].map((_, i) => ({ wch: Math.min(60, Math.max(8, ...s.rows.map(r => String(r[i] ?? '').length + 2))) })); XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 30)); }); XLSX.writeFile(wb, name); }
+  catch (e) { toast('엑셀 도구를 불러오지 못해 CSV로 내려받아요', 'err'); downloadCSV(sheets[0].rows, name.replace(/\.xlsx$/, '.csv')); }
+}
+async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('복사했어요', 'ok'); } catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('복사했어요', 'ok'); } }
+
+/* Firestore는 배열 안의 배열을 저장할 수 없어 자동 변환 (표 칸 등) */
+function encFS(v) { if (Array.isArray(v)) { const items = v.map(encFS); return v.some(Array.isArray) ? { __nested: items.map((x, i) => Array.isArray(v[i]) ? { __arr: x } : x) } : items; } if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = encFS(v[k]); return o; } return v; }
+function decFS(v) { if (Array.isArray(v)) return v.map(decFS); if (v && typeof v === 'object') { if ('__nested' in v) return v.__nested.map(x => (x && typeof x === 'object' && '__arr' in x) ? decFS(x.__arr) : decFS(x)); if ('__arr' in v) return decFS(v.__arr); const o = {}; for (const k in v) o[k] = decFS(v[k]); return o; } return v; }
+/* =====================================================================
+   데이터 계층 — Firebase (실제) / localStorage (?demo 미리보기, 이 기기에만 저장)
+   실시간 공동 편집을 위해 watch(문서·컬렉션 구독)를 지원
+   ===================================================================== */
+const DB = (() => {
+  let F = null;
+  const KEY = 'thr_demo_db_v1';
+  const demoRead = () => lsGet(KEY, {});
+  const demoWrite = d => lsSet(KEY, d);
+  const subs = new Set(); // {path, kind:'doc'|'col', cb}
+  const notify = () => { if (!DEMO) return; const d = demoRead(); subs.forEach(s => s.fire(d)); };
+  if (DEMO) window.addEventListener('storage', e => { if (e.key === KEY) notify(); });
+  const colOf = (d, path) => { const pre = path + '/'; return Object.keys(d).filter(k => k.startsWith(pre) && !k.slice(pre.length).includes('/')).map(k => ({ id: k.slice(pre.length), ...clone(d[k]) })); };
+  function deepMerge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) a[k] = deepMerge(a[k], b[k]); else a[k] = b[k]; } return a; }
+  const api = {
+    mode: DEMO ? 'demo' : 'firebase', ready: false,
+    async init() {
+      if (DEMO) { this.ready = true; return; }
+      const v = '10.12.2', base = `https://www.gstatic.com/firebasejs/${v}/`;
+      const [appM, authM, fsM] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+      const app = appM.initializeApp(FB_CONFIG);
+      const auth = authM.getAuth(app);
+      let db; try { db = fsM.initializeFirestore(app, { localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentMultipleTabManager() }) }); } catch (e) { db = fsM.getFirestore(app); }
+      F = { appM, authM, fsM, app, auth, db };
+      await auth.authStateReady(); this.ready = true;
+    },
+    async signIn() {
+      if (DEMO) { let u = sessionStorage.getItem('thr_demo_uid') || lsGet('thr_demo_uid'); if (QS.has('tab')) { u = sessionStorage.getItem('thr_demo_uid'); if (!u) { u = 'demo-' + rid(6); sessionStorage.setItem('thr_demo_uid', u); } return u; } if (!u) { u = 'demo-' + rid(6); lsSet('thr_demo_uid', u); } return u; }
+      if (!F.auth.currentUser) await F.authM.signInAnonymously(F.auth);
+      return F.auth.currentUser.uid;
+    },
+    uid() { if (DEMO) return QS.has('tab') ? sessionStorage.getItem('thr_demo_uid') : lsGet('thr_demo_uid'); return F?.auth.currentUser?.uid; },
+    async get(path) {
+      if (DEMO) { const d = demoRead()[path]; return d ? { id: path.split('/').pop(), ...clone(d) } : null; }
+      const s = await F.fsM.getDoc(F.fsM.doc(F.db, path)); return s.exists() ? { id: s.id, ...decFS(s.data()) } : null;
+    },
+    async list(path) {
+      if (DEMO) return colOf(demoRead(), path);
+      const s = await F.fsM.getDocs(F.fsM.collection(F.db, path)); return s.docs.map(d => ({ id: d.id, ...decFS(d.data()) }));
+    },
+    async set(path, data, merge = true) {
+      data = JSON.parse(JSON.stringify(data));
+      if (DEMO) { const d = demoRead(); d[path] = merge ? deepMerge(d[path] || {}, data) : data; demoWrite(d); notify(); return; }
+      await F.fsM.setDoc(F.fsM.doc(F.db, path), encFS(data), { merge });
+    },
+    async add(colPath, data) { const id = Date.now().toString(36) + rid(6); await this.set(`${colPath}/${id}`, data, false); return id; },
+    async del(path) {
+      if (DEMO) { const d = demoRead(); delete d[path]; demoWrite(d); notify(); return; }
+      await F.fsM.deleteDoc(F.fsM.doc(F.db, path));
+    },
+    async batch(ops) {
+      if (DEMO) { const d = demoRead(); ops.forEach(o => { if (o.del) delete d[o.path]; else d[o.path] = o.merge ? deepMerge(d[o.path] || {}, clone(o.data)) : clone(o.data); }); demoWrite(d); notify(); return; }
+      const b = F.fsM.writeBatch(F.db);
+      ops.forEach(o => { const r = F.fsM.doc(F.db, o.path); if (o.del) b.delete(r); else b.set(r, encFS(JSON.parse(JSON.stringify(o.data))), { merge: !!o.merge }); });
+      await b.commit();
+    },
+    async createUnique(path, data) {
+      if (DEMO) { const d = demoRead(); if (d[path]) throw new Error('exists'); d[path] = clone(data); demoWrite(d); return; }
+      await F.fsM.runTransaction(F.db, async tx => { const r = F.fsM.doc(F.db, path); const s = await tx.get(r); if (s.exists()) throw new Error('exists'); tx.set(r, encFS(JSON.parse(JSON.stringify(data)))); });
+    },
+    watchDoc(path, cb) { // 실시간 문서 구독 → 해제 함수 반환
+      if (DEMO) { let last = ''; const s = { fire: d => { const v = d[path] ? { id: path.split('/').pop(), ...clone(d[path]) } : null; const j = JSON.stringify(v); if (j !== last) { last = j; cb(v); } } }; subs.add(s); s.fire(demoRead()); return () => subs.delete(s); }
+      return F.fsM.onSnapshot(F.fsM.doc(F.db, path), snap => cb(snap.exists() ? { id: snap.id, ...decFS(snap.data()) } : null, snap.metadata.hasPendingWrites), e => console.warn('watch', path, e));
+    },
+    watchCol(path, cb) {
+      if (DEMO) { let last = ''; const s = { fire: d => { const v = colOf(d, path); const j = JSON.stringify(v); if (j !== last) { last = j; cb(v); } } }; subs.add(s); s.fire(demoRead()); return () => subs.delete(s); }
+      return F.fsM.onSnapshot(F.fsM.collection(F.db, path), snap => cb(snap.docs.map(d => ({ id: d.id, ...decFS(d.data()) })), snap.metadata.hasPendingWrites), e => console.warn('watch', path, e));
+    },
+    errCode(e) { return e?.code || e?.message || String(e); }
+  };
+  return api;
+})();
+const P = { // 경로 모음
+  teacher: uid => `teachers/${uid}`, code: c => `classCodes/${c}`, cls: c => `classes/${c}`,
+  roster: c => `classes/${c}/roster`, member: (c, n) => `classes/${c}/members/${n}`, members: c => `classes/${c}/members`,
+  session: (c, u) => `classes/${c}/sessions/${u}`, sessions: c => `classes/${c}/sessions`,
+  groups: c => `classes/${c}/groups`, group: (c, g) => `classes/${c}/groups/${g}`,
+  script: (c, g) => `classes/${c}/groups/${g}/script/main`, lines: (c, g) => `classes/${c}/groups/${g}/lines`,
+  roles: (c, g) => `classes/${c}/groups/${g}/roles`, tasks: (c, g) => `classes/${c}/groups/${g}/board/tasks`,
+  rehearsal: (c, g) => `classes/${c}/groups/${g}/board/rehearsal`, rnotes: (c, g) => `classes/${c}/groups/${g}/rnotes`,
+  contrib: (c, g) => `classes/${c}/groups/${g}/contrib`,
+  stu: (c, n) => `classes/${c}/students/${n}`, stus: c => `classes/${c}/students`,
+  quiz: (c, n) => `classes/${c}/students/${n}/personal/quiz`, favorite: (c, n) => `classes/${c}/students/${n}/personal/favorite`,
+  selfRef: (c, n) => `classes/${c}/students/${n}/personal/selfReflection`, learn: (c, n) => `classes/${c}/students/${n}/personal/learn`,
+  audience: (c, n) => `classes/${c}/students/${n}/audience`,
+  obs: c => `classes/${c}/observations`, ai: c => `classes/${c}/aiAnalysis`, grades: c => `classes/${c}/grades`,
+  records: c => `classes/${c}/teacherRecords`, comments: c => `classes/${c}/semesterComments`
+};
+const utf8Bytes = s => new TextEncoder().encode(String(s || '')).length;
+
+/* =====================================================================
+   AI 서비스 모듈 — 공급자 교체 가능 (Gemini / Claude)
+   API 키는 교사 PC 브라우저에만 저장, 학생 화면·Firestore에 저장하지 않음
+   ===================================================================== */
+const AI = {
+  cfg() { return Object.assign({ provider: 'gemini', key: '', model: '' }, lsGet('sci_ai_cfg', {})); },
+  setCfg(c) { lsSet('sci_ai_cfg', c); },
+  defaultModel(p) { return p === 'claude' ? 'claude-sonnet-5-5' : 'gemini-4-hydrogen'; },
+  ready() { return !!this.cfg().key; },
+  async call({ system, text, images = [], json = true, maxTokens = 6000 }) {
+    const c = this.cfg(); if (!c.key) throw new Error('AI 키가 설정되지 않았어요 (설정 메뉴)');
+    const model = c.model || this.defaultModel(c.provider);
+    const imgs = images.map(d => ({ mime: d.slice(5, d.indexOf(';')), data: d.slice(d.indexOf(',') + 1) }));
+    let out = '';
+    if (c.provider === 'claude') {
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': c.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: [...imgs.map(i => ({ type: 'image', source: { type: 'base64', media_type: i.mime, data: i.data } })), { type: 'text', text }] }] }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j?.error?.message || ('HTTP ' + r.status));
+      out = (j.content || []).map(p => p.text || '').join('');
+    } else {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(c.key)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [...imgs.map(i => ({ inline_data: { mime_type: i.mime, data: i.data } })), { text }] }], generationConfig: { temperature: .2, maxOutputTokens: Math.max(maxTokens * 2, 16384), ...(json ? { responseMimeType: 'application/json' } : {}) } }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j?.error?.message || ('HTTP ' + r.status));
+      const cand = j.candidates?.[0]; out = (cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+      if (!out.trim()) throw new Error(j.promptFeedback?.blockReason ? `AI가 답을 거부했어요 (${j.promptFeedback.blockReason})` : cand?.finishReason === 'MAX_TOKENS' ? 'AI 답이 길이 제한에 걸려 비어 있어요. 다시 시도해 주세요.' : `AI가 빈 답을 보냈어요 (${cand?.finishReason || '이유 모름'}). 모델 이름을 확인해 주세요.`);
+    }
+    if (!json) return out.trim();
+    const clean = out.replace(/```(?:json)?/gi, '').trim(); const m = clean.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('AI 응답을 읽을 수 없어요: ' + clean.slice(0, 80));
+    try { return JSON.parse(m[0]); } catch (e) { throw new Error('AI 응답 형식이 잘못됐어요. 다시 시도해 주세요: ' + clean.slice(0, 60)); }
+  }
+};
+
+/* =====================================================================
+   학습 콘텐츠 — 국어 5-2 ㉯ 6단원 「작품을 감상해요」 (교과서 276~295쪽)
+   · 극본 「샬럿의 거미줄」(글: 조셉 로비넷, 옮김: 김정호) — 교과서 수록 1·2·3·5장
+   · 원작 대사를 길게 옮기지 않고, 내용은 요약하고 예시 극본은 직접 만든 것
+   ===================================================================== */
+const WORK = { title: '샬럿의 거미줄', by: '글: 조셉 로비넷 · 옮김: 김정호', when: '어느 해 늦여름', where: '어느 시골 마을 주커만 농장의 헛간' };
+const CAST = [
+  { name: '윌버', ico: '🐷', desc: '펀 애러블이 돌보던 새끼 돼지. 몸집이 커져 주커만 농장에 맡겨졌어요. 살이 찌면 잡아먹힐 거라는 이야기를 듣고 겁에 질려요.' },
+  { name: '샬럿', ico: '🕷️', desc: '헛간에 사는 거미로 윌버와 가장 가까운 친구예요. 밤을 새워 거미줄에 글자를 새겨 윌버를 지키려고 해요.' },
+  { name: '펀 애러블', ico: '👧', desc: '윌버를 돌보던 아이. 윌버에게 위험한 일이 생길까 걱정하고, 윌버와 샬럿의 처지를 헤아려요.' },
+  { name: '호머 주커만', ico: '👨‍🌾', desc: '주커만 농장의 주인. 거미줄의 글자를 보고 농장에 기적이 일어났다고 생각해요.' },
+  { name: '에디스 주커만', ico: '👩‍🌾', desc: '호머 주커만의 아내. 거미줄을 보고 "보통 거미가 아닌 것"이라고 말해요.' },
+  { name: '러비', ico: '🧑‍🌾', desc: '농장 일꾼. 여물통을 들고 왔다가 거미줄의 글자를 가장 먼저 발견해요.' },
+  { name: '템플턴', ico: '🐀', desc: '헛간의 들쥐. 자기에게 도움이 되는 일만 한다고 하지만, 결국 잡지 쪼가리를 찾아오기로 해요.' },
+  { name: '양 · 새끼 양 · 거위 · 수거위', ico: '🐑', desc: '헛간의 동물들. 도망치는 윌버를 응원하다가 샬럿의 말을 듣고 윌버를 붙잡고, 새 글자를 정하는 회의에 참여해요.' },
+  { name: '마사 · 존 · 에이버리 애러블', ico: '👪', desc: '애러블 가족. 마사는 펀의 엄마예요. 기적 소식을 듣고 농장에 와요.' }
+];
+const RELATIONS = [
+  ['샬럿', '윌버', '거미줄에 글자를 새겨 윌버를 지켜 줌'],
+  ['펀 애러블', '윌버', '윌버에게 위험한 일이 생기는 것을 걱정함'],
+  ['샬럿', '템플턴', '새로운 글자를 찾아올 수 있다고 생각함'],
+  ['호머 주커만', '윌버', '거미줄 글자를 보고 특별한 돼지라고 생각함'],
+  ['헛간 동물들', '윌버', '처음엔 도망을 응원하다가 샬럿의 말을 듣고 붙잡아 줌']
+];
+const PREV_STORY = '펀 애러블이 돌보던 새끼 돼지 윌버는 몸집이 커져 주커만 농장에 맡겨져요. 윌버는 살이 찌면 잡아먹힐 수 있다는 이야기를 듣고, 가장 가까운 친구인 거미 샬럿은 윌버를 돕기 위해 밤을 새워 거미줄에 \'굉장한 돼지\'라는 글자를 새겨요.';
+const EVENTS = [
+  { act: '1장', t: '러비가 거미줄의 글자를 보고 놀라 주커만 씨를 부르러 가요. 이를 오해한 윌버는 자기를 잡으러 오는 줄 알고 헛간 밖으로 돌진해요.' },
+  { act: '2장', t: '헛간 동물들은 쫓기는 윌버를 응원하지만, 샬럿은 윌버가 바깥세상에서 살아남을 수 없다며 붙잡자고 말해요. 동물들이 윌버를 붙잡고, 사람들은 거미줄의 \'굉장한 돼지\'를 보고 기적이라고 생각해요.' },
+  { act: '3장', t: '동물들은 윌버를 살리려고 거미줄에 새길 새로운 글자를 정하는 회의를 해요. \'멋진\'으로 정하고, 템플턴에게 잡지 쪼가리를 찾아와 달라고 부탁해요.' },
+  { act: '5장', t: '거미줄에 \'멋진\'이 나타나 또 다른 기적이 일어나요. 사람들이 몰려오고, 펀은 호머 주커만에게 윌버를 살려 두는지 묻고, 호머는 윌버에게 아무 일도 없을 거라고 해요.' }
+];
+
+/* ---------- 1차시 극본 교실 (웹앱 학습 페이지) ---------- */
+const MINI_SCRIPT = { // 직접 만든 짧은 예시 극본 (교과서 원문 아님)
+  title: '헛간의 아침 (예시 극본)',
+  nar: '때: 늦여름 아침 / 곳: 농장의 헛간 / 나오는 인물: 윌버, 샬럿, 러비 / 무대: 가운데에 여물통이 있고, 위쪽 구석에 커다란 거미줄이 걸려 있다.',
+  lines: [
+    ['윌버', '휴, 꿈이었구나. 정말 무서웠어.', '잠에서 깨어 몸을 부르르 떨며'],
+    ['샬럿', '윌버, 괜찮아? 무슨 꿈을 꿨니?', '거미줄 위에서 천천히 내려오며'],
+    ['러비', '', '여물통을 들고 들어오다가 거미줄을 보고 깜짝 놀란다.'],
+    ['러비', '이, 이게 뭐야? 주커만 씨! 빨리 와 보세요!', '큰 소리로 외치며 뛰어나간다.']
+  ]
+};
+const STORY_VS_SCRIPT = {
+  story: '윌버는 무서운 꿈에서 깨어났다. 몸이 부르르 떨렸다. 그때 거미줄 위의 샬럿이 걱정스러운 목소리로 무슨 꿈을 꾸었는지 물었다.',
+  script: '윌버: (잠에서 깨어 몸을 부르르 떨며) 휴, 꿈이었구나.\n샬럿: (걱정스러운 목소리로) 윌버, 무슨 꿈을 꿨니?'
+};
+const LESSON_PAGES = [
+  { id: 'p1', title: '이야기와 극본', kick: '극본 교실 1', lead: '이야기 글과 극본은 무엇이 다를까요?' },
+  { id: 'p2', title: '극본의 구성 요소: 해설 · 대사 · 지문', kick: '극본 교실 2', lead: '단추를 눌러 극본 속 요소를 찾아보세요.' },
+  { id: 'p3', title: '이야기를 극본으로 바꾸면?', kick: '극본 교실 3', lead: '같은 장면이 어떻게 달라지는지 비교해 보세요.' },
+  { id: 'p4', title: '「샬럿의 거미줄」을 만나요', kick: '작품 만나기 1', lead: '극본의 해설을 읽으면 때, 곳, 나오는 인물을 알 수 있어요.' },
+  { id: 'p5', title: '등장인물과 인물 관계', kick: '작품 만나기 2', lead: '인물의 말과 행동을 보면 마음을 짐작할 수 있어요.' },
+  { id: 'p6', title: '장별 사건의 흐름', kick: '작품 만나기 3', lead: '극본은 장으로 장면을 나누어요. 교과서에는 1·2·3·5장이 실려 있어요.' },
+  { id: 'p7', title: '인상 깊은 부분을 찾는 방법', kick: '감상하기', lead: '인상 깊은 부분은 "장면 + 까닭 + 느낌"으로 말해요.' }
+];
+
+/* ---------- 퀴즈 A: 작품 이해 / 퀴즈 B: 극본의 구성 요소 ----------
+   type: mc 객관식 / ox / multi 여러 개 / match 연결 / order 순서 */
+const QUIZ_A = [
+  { id: 'a01', type: 'mc', area: '작품의 배경', q: '극본 「샬럿의 거미줄」의 해설에 나온 \'곳\'은 어디인가요?', opts: ['학교 운동장', '주커만 농장의 헛간', '애러블 가족의 부엌', '숲속 오두막'], answer: [1], explain: '해설에 "어느 시골 마을 주커만 농장의 헛간"이 곳으로 나와요. 때는 "어느 해 늦여름"이에요.', wrong: '극본 첫 부분의 해설에서 때와 곳을 다시 확인해 보세요.', concept: '배경 = 이야기가 펼쳐지는 시간과 장소' },
+  { id: 'a02', type: 'mc', area: '등장인물의 특징', q: '샬럿은 어떤 인물인가요?', opts: ['윌버를 돌보던 아이', '자기에게 도움이 되는 일만 하는 들쥐', '윌버와 가장 가까운 친구인 거미', '농장의 주인'], answer: [2], explain: '샬럿은 헛간에 사는 거미이고, 윌버를 도우려고 밤을 새워 거미줄에 글자를 새겨요.', wrong: '윌버를 돌보던 아이는 펀, 들쥐는 템플턴, 농장 주인은 호머 주커만이에요.', concept: '샬럿: 거미, 윌버의 가장 가까운 친구' },
+  { id: 'a03', type: 'mc', area: '주요 사건', q: '샬럿이 처음 거미줄에 새긴 글자는 무엇인가요?', opts: ['멋진', '굉장한 돼지', '최고의 돼지', '자유'], answer: [1], explain: '앞이야기에서 샬럿은 밤을 새워 \'굉장한 돼지\'라는 글자를 새겨요. \'멋진\'은 3장 회의에서 정한 다음 글자예요.', wrong: '\'최고의 돼지\'는 새끼 양이 제안했지만 샬럿이 고르지 않았어요.', concept: '굉장한 돼지 → 멋진' },
+  { id: 'a04', type: 'mc', area: '사건의 원인과 결과', q: '1장에서 윌버가 헛간 밖으로 돌진한 까닭은 무엇인가요?', opts: ['배가 너무 고파서', '친구들과 숨바꼭질을 하려고', '러비가 주커만 씨를 부르러 가자 자기를 잡으러 오는 줄 오해해서', '샬럿이 밖으로 나가라고 해서'], answer: [2], explain: '러비는 거미줄의 글자를 보고 주커만 씨를 불렀는데, 윌버는 글자를 보지 못해 자기를 햄으로 만들려는 줄 오해했어요.', wrong: '러비의 행동을 윌버가 어떻게 받아들였는지 생각해 보세요.', concept: '오해 → 도망(원인과 결과)' },
+  { id: 'a05', type: 'ox', area: '인물의 행동과 마음', q: '2장에서 헛간 동물들은 끝까지 윌버가 농장 밖으로 도망가도록 도왔다.', answer: [1], explain: '동물들은 처음에 윌버를 응원했지만, 샬럿이 바깥세상에서는 살아남을 수 없다고 말하자 윌버를 붙잡아 주었어요.', wrong: '샬럿의 말을 들은 뒤 동물들의 행동이 바뀌었어요.', concept: '샬럿의 설득 → 동물들이 윌버를 붙잡음' },
+  { id: 'a06', type: 'mc', area: '주요 사건', q: '3장 동물들의 회의에서 거미줄에 새로 새기기로 한 글자는?', opts: ['멋진', '굉장한 돼지', '최고의 돼지', '복 돼지'], answer: [0], explain: '거위가 "멋진, 멋진, 멋진"을 말하자 샬럿이 하나로 줄여 \'멋진\'으로 정했어요.', wrong: '샬럿이 거위의 말을 어떻게 줄였는지 떠올려 보세요.', concept: '3장: 새 글자 정하기 회의' },
+  { id: 'a07', type: 'mc', area: '등장인물의 특징', q: '템플턴에 대한 설명으로 알맞은 것은?', opts: ['윌버를 돌보던 아이이다', '처음엔 자기에게 도움이 되는 일만 한다고 했지만 잡지 쪼가리를 찾아오기로 한다', '거미줄에 글자를 새긴다', '농장 일꾼이다'], answer: [1], explain: '템플턴은 들쥐예요. 양이 윌버가 없으면 겨울에 먹을 것을 가져올 사람이 없다고 하자, 잡지 쪼가리를 찾아오겠다고 해요.', wrong: '템플턴이 처음에 한 말과 나중에 한 말을 비교해 보세요.', concept: '템플턴: 들쥐, 자기 이익을 생각함' },
+  { id: 'a08', type: 'mc', area: '인물의 마음', q: '5장에서 호머 주커만이 "윌버에게 아무 일 없을 것"이라고 말한 까닭은?', opts: ['윌버가 아파서', '윌버가 유명세를 타고 있어서', '펀이 울어서', '날씨가 따뜻해서'], answer: [1], explain: '거미줄의 기적으로 사람들이 몰려올 만큼 윌버가 유명해졌기 때문이에요.', wrong: '5장에서 농장 앞에 무슨 일이 생기고 있었는지 생각해 보세요.', concept: '기적 → 유명세 → 윌버가 안전해짐' },
+  { id: 'a09', type: 'match', area: '인물의 특징', q: '인물과 알맞은 설명을 연결하세요.', left: ['윌버', '러비', '펀 애러블', '에디스 주커만'], opts: ['잡아먹힐까 봐 겁을 먹은 돼지', '여물통을 들고 왔다가 거미줄 글자를 가장 먼저 봄', '윌버에게 위험한 일이 생길까 걱정함', '"보통 거미가 아닌 거겠지요"라고 말함'], answer: [0, 1, 2, 3], explain: '인물의 말과 행동을 근거로 특징을 파악할 수 있어요.', wrong: '각 인물이 극본에서 한 행동을 떠올려 보세요.', concept: '인물의 말과 행동 → 인물의 특징' },
+  { id: 'a10', type: 'order', area: '사건의 흐름', q: '일이 일어난 순서대로 눌러 보세요.', opts: ['러비가 \'굉장한 돼지\' 거미줄을 보고 주커만 씨를 부르러 간다', '윌버가 도망치다 동물들에게 붙잡힌다', '동물들이 새 글자를 정하려고 회의를 한다', '거미줄에 \'멋진\'이 나타나 사람들이 몰려온다'], answer: [0, 1, 2, 3], explain: '1장 → 2장 → 3장 → 5장 순서예요.', wrong: '장 번호(1장, 2장, 3장, 5장)를 떠올려 보세요.', concept: '사건의 흐름' }
+];
+const QUIZ_B = [
+  { id: 'b01', type: 'mc', area: '극본의 뜻', q: '극본이란 무엇인가요?', opts: ['연극을 하려고 쓴 글', '자신이 겪은 일을 적은 글', '사실을 알리는 글', '시를 모은 글'], answer: [0], explain: '극본은 연극을 하려고 쓴 글이에요.', wrong: '극본이 무엇을 위해 쓰는 글인지 생각해 보세요.', concept: '극본 = 연극을 하려고 쓴 글' },
+  { id: 'b02', type: 'multi', area: '극본의 구성 요소', q: '극본의 구성 요소를 모두 고르세요.', opts: ['해설', '대사', '머리말', '지문', '줄거리 요약'], answer: [0, 1, 3], explain: '극본은 해설, 대사, 지문으로 이루어져요.', wrong: '머리말과 줄거리 요약은 극본의 구성 요소가 아니에요.', concept: '해설 · 대사 · 지문' },
+  { id: 'b03', type: 'match', area: '극본의 구성 요소', q: '구성 요소와 뜻을 연결하세요.', left: ['해설', '대사', '지문'], opts: ['대체로 극본의 첫 부분에서 때, 곳, 등장인물, 무대 배경을 설명하는 부분', '극본에서 인물이 직접 하는 말', '인물의 표정, 행동, 말투 같은 것을 괄호로 나타낸 부분'], answer: [0, 1, 2], explain: '해설은 무대와 인물을 소개하고, 대사는 인물의 말, 지문은 괄호 속 행동·표정·말투예요.', wrong: '괄호가 쓰이는 요소가 무엇인지 먼저 찾아보세요.', concept: '해설 · 대사 · 지문의 뜻' },
+  { id: 'b04', type: 'mc', area: '지문 찾기', script: '윌버: (잠에서 깨어 몸을 부르르 떨며) 휴, 꿈이었구나.', q: '위 극본에서 지문은 어느 부분인가요?', opts: ['윌버', '잠에서 깨어 몸을 부르르 떨며', '휴, 꿈이었구나.', '모두 지문이다'], answer: [1], explain: '괄호 속 "잠에서 깨어 몸을 부르르 떨며"는 인물의 행동을 알려 주는 지문이에요.', wrong: '괄호 안에 쓰인 부분을 찾아보세요.', concept: '지문 = 괄호 속 행동·표정·말투' },
+  { id: 'b05', type: 'mc', area: '대사 찾기', script: '샬럿: (거미줄 위에서 천천히 내려오며) 윌버, 무슨 꿈을 꿨니?', q: '위 극본에서 대사는 어느 부분인가요?', opts: ['샬럿', '거미줄 위에서 천천히 내려오며', '윌버, 무슨 꿈을 꿨니?', '괄호'], answer: [2], explain: '"윌버, 무슨 꿈을 꿨니?"는 샬럿이 직접 하는 말이므로 대사예요. 앞의 "샬럿"은 말하는 인물의 이름이에요.', wrong: '인물이 직접 소리 내어 말하는 부분을 찾아보세요.', concept: '대사 = 인물이 직접 하는 말' },
+  { id: 'b06', type: 'mc', area: '해설', q: '극본의 해설에 들어가는 내용이 아닌 것은?', opts: ['때', '곳', '나오는 인물', '서술자가 길게 설명하는 인물의 속마음'], answer: [3], explain: '해설은 때, 곳, 등장인물, 무대 배경을 알려 줘요. 극본에는 서술자가 없어서 인물의 마음은 대사와 지문으로 나타내요.', wrong: '극본에 서술자가 있는지 생각해 보세요.', concept: '해설: 때 · 곳 · 등장인물 · 무대 배경' },
+  { id: 'b07', type: 'ox', area: '이야기와 극본의 차이', q: '극본에서는 서술자가 나와서 인물의 마음을 자세히 설명해 준다.', answer: [1], explain: '이야기 글은 서술자가 상황과 마음을 설명할 수 있지만, 극본은 인물의 대사와 지문으로 마음을 드러내요.', wrong: '극본은 무대에서 배우가 연기하기 위한 글이라는 점을 떠올려 보세요.', concept: '이야기: 서술 / 극본: 대사 · 지문' },
+  { id: 'b08', type: 'mc', area: '이야기를 극본으로 바꾸기', q: '"샬럿은 걱정스러운 목소리로 윌버에게 괜찮냐고 물었다."를 극본으로 바르게 바꾼 것은?', opts: ['샬럿: 걱정스러운 목소리로 괜찮냐고 물었다.', '샬럿: (걱정스러운 목소리로) 윌버, 괜찮아?', '(샬럿: 윌버, 괜찮아?)', '해설: 샬럿이 윌버에게 물었다.'], answer: [1], explain: '말하는 방법(걱정스러운 목소리)은 괄호 속 지문으로, 인물이 하는 말은 대사로 써요.', wrong: '인물이 직접 하는 말과, 말하는 방법을 나누어 생각해 보세요.', concept: '이야기 문장 → 대사 + 지문' },
+  { id: 'b09', type: 'mc', area: '장면 구분', q: '「샬럿의 거미줄」 극본에서 \'1장\', \'2장\', \'3장\'은 무엇을 나타낼까요?', opts: ['등장인물의 수', '장면이 나뉘는 단위', '대사의 길이', '작가의 이름'], answer: [1], explain: '극본은 장(또는 막)으로 장면을 나누어요. 장이 바뀌면 시간이나 상황이 바뀌기도 해요.', wrong: '1장과 2장의 내용이 어떻게 달라지는지 생각해 보세요.', concept: '장 = 장면을 나누는 단위' },
+  { id: 'b10', type: 'mc', area: '지문을 살려 낭독하기', script: '동물들: (한목소리로 힘차게) 잘한다! 달아나! 달아나!', q: '이 부분을 낭독하는 방법으로 가장 알맞은 것은?', opts: ['한 사람이 작은 목소리로 읽는다', '동물 역할을 맡은 친구들이 함께 힘차게 외친다', '괄호 안의 글자도 소리 내어 읽는다', '읽지 않고 넘어간다'], answer: [1], explain: '지문에 "한목소리로 힘차게"라고 되어 있으니 동물 역할 친구들이 함께 힘차게 말해요. 지문은 소리 내어 읽는 말이 아니라 표현 방법이에요.', wrong: '지문은 읽는 글이 아니라 어떻게 연기할지 알려 주는 부분이에요.', concept: '지문 → 목소리 · 행동 표현' }
+];
+
+/* ---------- 모둠 활동 ---------- */
+const ROLE_DUTIES = ['주요 등장인물 연기', '보조 등장인물 연기', '해설자', '무대 감독', '소품 담당', '배경·장면 전환 담당', '효과음 담당'];
+const TASKS = [['scene', '공연할 장면 결정'], ['cast', '등장인물 결정'], ['roles', '역할 분담 완료'], ['draft', '대본 초안 작성'], ['revise', '대사 수정'], ['dirs', '지문 추가'], ['props', '소품 준비'], ['final', '최종 대본 완성']];
+const REHEARSAL = [['lines', '모든 등장인물이 자신의 대사를 알고 있는가?'], ['flow', '대사와 지문이 자연스럽게 연결되는가?'], ['emotion', '인물의 감정이 목소리와 표정에 드러나는가?'], ['gesture', '몸짓과 행동이 상황에 어울리는가?'], ['timing', '친구들과 호흡이 잘 맞는가?'], ['blocking', '무대에서 움직일 위치를 정했는가?'], ['props', '소품과 준비물을 확인했는가?']];
+const AUD_Q = [['scene', '어떤 장면이 가장 인상 깊었나요?'], ['point', '어떤 점이 인상 깊었나요?'], ['express', '등장인물의 말투와 몸짓이 장면의 상황을 잘 표현했나요?'], ['feeling', '공연을 보며 어떤 느낌이나 생각이 들었나요?'], ['praise', '친구들에게 전하고 싶은 좋은 점이나 의견은 무엇인가요?']];
+const SELF_Q = [['role', '나는 모둠에서 어떤 역할을 맡았나요?'], ['contrib', '극본을 준비하는 과정에서 내가 기여한 내용은 무엇인가요?'], ['good', '연극을 발표하면서 잘한 점은 무엇인가요?'], ['hard', '어려웠던 점은 무엇인가요?'], ['next', '다음에 연극을 한다면 무엇을 더 잘하고 싶나요?'], ['learned', '친구들의 공연을 감상하며 새롭게 느낀 점은 무엇인가요?']];
+const FAV_Q = [
+  ['scene', '1. 「샬럿의 거미줄」에서 가장 인상 깊었던 부분은 무엇인가요?', '내가 가장 인상 깊었던 부분은 ○○가 ○○하는 장면이다.'],
+  ['what', '2. 그 장면에서 어떤 일이 일어났나요?', '그 장면에서는 ○○가 ○○했고, 그래서 ○○했다.'],
+  ['why', '3. 왜 그 부분이 인상 깊었나요?', '왜냐하면 그 장면에서 ○○한 모습을 볼 수 있었기 때문이다.'],
+  ['feel', '4. 그 장면을 통해 어떤 생각이나 느낌이 들었나요?', '이 부분을 읽고 나는 ○○라고 느꼈다.']
+];
+const BAD_WORDS = ['못생', '바보', '멍청', '찐따', '병신', '돼지같', '꺼져', '최악', '짜증', '구려', '노잼', '재미없'];
+const OBS_ITEMS = [['resp', '자신의 역할을 책임감 있게 수행했는가?'], ['listen', '모둠원의 의견을 듣고 협력했는가?'], ['script', '대본 작성과 수정에 참여했는가?'], ['rehearse', '리허설에 성실하게 참여했는가?'], ['understand', '맡은 역할을 충분히 이해했는가?'], ['express', '발표 시 상황에 어울리는 말투와 몸짓을 활용했는가?'], ['share', '친구들과 자신의 느낌을 나누었는가?']];
+
+/* ---------- 평가 기준 (그대로 반영) ---------- */
+const RUBRIC = {
+  title: '극본의 구성 요소를 알고 감상하기', total: 9,
+  standards: ['[6국05-04] 인상적인 부분을 중심으로 작품에 대한 의견을 나눈다.', '[6국05-03] 소설이나 극을 읽고 인물, 사건, 배경을 파악한다.'],
+  levels: {
+    '상': '작품에서 인상적인 부분을 찾아 그 이유를 작품과 연결 지어 구체적으로 설명하고, 상황에 잘 어울리는 말투와 몸짓 등으로 공연을 즐겁게 발표한 후 친구들과 의견을 적극적으로 나눌 수 있다.',
+    '중': '작품에서 인상적인 부분을 찾아 그 이유를 말하고, 극본을 읽으며 공연을 발표한 후 친구들과 의견을 나눌 수 있다.',
+    '하': '작품에서 인상적인 부분을 찾고, 극본을 보며 공연을 발표할 수 있다.'
+  },
+  items: [
+    { key: 'i1', name: '극본의 상황을 파악하여 인상적인 부분과 그에 대한 느낌을 구체적으로 제시했는가?', short: '인상적인 부분과 느낌', max: 3, crit: ['극본을 읽고 인상적인 부분을 제시하지 못한 경우', '극본을 읽고 인상적인 부분이나 그 느낌 중 일부를 대략적으로 제시한 경우', '극본을 읽고 인상적인 부분과 그 느낌을 대략적으로 제시한 경우', '극본의 요소를 잘 알고 상황을 파악하여 인상적인 부분과 그 느낌을 구체적으로 제시한 경우'] },
+    { key: 'i2', name: '친구들의 발표를 집중해서 감상하고 인상적인 장면과 그 느낌을 구체적으로 제시했는가?', short: '공연 감상', max: 3, crit: ['친구들의 발표를 감상하고 인상적인 부분을 제시하지 못한 경우', '친구들의 발표를 감상하고 인상적인 부분이나 그 느낌 중 일부를 대략적으로 제시한 경우', '친구들의 발표를 감상하고 인상적인 부분과 그 느낌을 대략적으로 제시한 경우', '친구들의 발표를 집중해서 감상하고 인상적인 부분과 그 느낌을 구체적으로 제시한 경우'] },
+    { key: 'i3', name: '친구들과 협력을 잘 하면서 연극 준비를 하여 발표를 하고 느낌을 적극적으로 나누었는가?', short: '협력과 발표', max: 3, crit: ['친구들과 연극 준비를 하고 공연을 하는 활동에 불량한 태도로 참여한 경우', '친구들과 연극 준비를 하고 공연을 했지만 소극적인 태도로 참여한 경우', '친구들과 연극 준비를 하고 공연을 한 후 느낌을 나누었지만 적극적인 태도가 다소 미흡한 경우', '친구들과 협력을 잘 하면서 연극 준비를 하고 공연한 느낌을 적극적으로 나눈 경우'] }
+  ]
+};
+
+/* =====================================================================
+   학생 화면
+   ===================================================================== */
+const S = { classId: null, code: null, no: null, cls: {}, groups: [], gid: null, learn: { done: {} }, quiz: {}, fav: {}, selfRef: {}, aud: {}, unsub: [] };
+const app = () => $('#app');
+function clearWatch() { S.unsub.forEach(f => { try { f(); } catch (e) { } }); S.unsub = []; }
+const myGroup = () => S.groups.find(g => (g.members || []).includes(S.no));
+function updSummary(patch = {}) {
+  const g = myGroup();
+  const sum = { no: S.no, lessonDone: Object.keys(S.learn.done || {}).length, quizA: S.quiz.A?.completed ? `${S.quiz.A.score}/${S.quiz.A.total}` : null, quizB: S.quiz.B?.completed ? `${S.quiz.B.score}/${S.quiz.B.total}` : null, favDone: !!S.fav.submitted, group: g?.id || null, audienceCount: Object.values(S.aud || {}).filter(a => a.scene || a.feeling).length, selfDone: !!S.selfRef.submitted, lastActive: Date.now(), ...patch };
+  return DB.set(P.stu(S.classId, S.no), sum).catch(e => console.warn(e));
+}
+
+/* ---------- 입장 ---------- */
+function showJoin(prefill = '') {
+  clearWatch();
+  app().innerHTML = `<div class="join-bg"><div class="join-wrap">
+    <div class="join-stage curtain"><div class="valance"></div><div class="inner"><div class="chip" style="position:relative;align-self:flex-start">국어 5-2 · 6. 작품을 감상해요</div>
+      <h1>STORY TO STAGE</h1><p style="font-size:20px;font-family:var(--serif)">우리들의 작은 극장</p><p class="mt">이야기가 무대가 되는 순간, 오늘의 주인공은 바로 나!</p>
+      <div class="mt" style="position:relative;font-size:56px;letter-spacing:10px">🐷🕷️🐀</div></div><div class="floor"></div></div>
+    <div class="join-form">
+      <div class="serif" style="font-size:22px;font-weight:700;color:var(--wine)">🎟️ 입장권 확인</div>
+      <div><label class="lab">학급 코드 (5자리)</label><input id="jCode" class="inp code-inp" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="코드 5자리" value="${esc(prefill)}"></div>
+      <div><label class="lab">나의 번호</label><input id="jNo" class="inp code-inp" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="번호" style="letter-spacing:4px"></div>
+      <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="next" style="font-size:15px">다음 칸</button></div>
+      <button id="jGo" class="btn pri lg">극장 입장하기 🎭</button>
+      <div id="jMsg" class="small" style="min-height:20px;color:#a33;font-weight:700"></div>
+      <button id="toTeacher" class="btn ghost sm muted" style="align-self:center">선생님이신가요? TEACHER ADMIN</button>
+    </div></div></div>`;
+  let focus = $('#jCode'); $('#jCode').onfocus = () => focus = $('#jCode'); $('#jNo').onfocus = () => focus = $('#jNo');
+  $$('.keypad button').forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'del') focus.value = focus.value.slice(0, -1); else if (k === 'next') focus = focus === $('#jCode') ? $('#jNo') : $('#jCode'); else if (focus.value.length < (focus.maxLength || 5)) focus.value += k; });
+  $$('#jCode,#jNo').forEach(i => i.oninput = () => i.value = i.value.replace(/\D/g, ''));
+  $('#jGo').onclick = doJoin; $('#toTeacher').onclick = () => showTeacherLogin();
+}
+async function doJoin() {
+  const code = $('#jCode').value.trim(), no = String(parseInt($('#jNo').value.trim() || '0', 10) || ''), msg = $('#jMsg');
+  const lock = lsGet('thr_join_lock', { n: 0, until: 0 });
+  if (Date.now() < lock.until) { msg.textContent = `잘못된 입력이 많아요. ${Math.ceil((lock.until - Date.now()) / 1000)}초 뒤에 다시 해 보세요.`; return; }
+  const fail = t => { msg.textContent = t; lock.n++; if (lock.n >= 5) { lock.until = Date.now() + 60000; lock.n = 0; } lsSet('thr_join_lock', lock); $('#jGo').disabled = false; };
+  if (!/^\d{5}$/.test(code)) return fail('학급 코드 5자리를 입력해요.'); if (!no) return fail('번호를 입력해요.');
+  $('#jGo').disabled = true; msg.textContent = '';
+  try {
+    const uid = await DB.signIn(); const cc = await DB.get(P.code(code));
+    if (!cc) return fail('학급 코드를 찾을 수 없어요.'); if (cc.joinOpen === false) return fail('지금은 입장이 닫혀 있어요. 선생님께 말해요.');
+    const classId = cc.classId; let ses = null; try { ses = await DB.get(P.session(classId, uid)); } catch (e) { }
+    if (ses && ses.studentNo !== no) return fail(`이 패드는 이미 ${ses.studentNo}번으로 등록되어 있어요. 선생님께 말해요.`);
+    if (!ses) {
+      if (DB.mode === 'demo') { const r = await DB.get(`${P.roster(classId)}/${no}`); const m = await DB.get(P.member(classId, no)); if (!r || (m && m.uid !== uid)) return fail('번호를 확인해 주세요. 이미 다른 패드에서 쓰는 번호라면 선생님께 말해요.'); }
+      try { await DB.batch([{ path: P.member(classId, no), data: { uid, at: Date.now() } }, { path: P.session(classId, uid), data: { studentNo: no, at: Date.now() } }]); }
+      catch (e) { console.warn(e); return fail('번호를 확인해 주세요. 등록되지 않았거나 다른 패드에서 쓰고 있는 번호예요.'); }
+    }
+    lsSet('thr_join_lock', { n: 0, until: 0 }); lsSet(DEMO && QS.has('tab') ? 'thr_stu_' + uid : 'thr_stu', { code, classId, no }); enterStudent({ code, classId, no });
+  } catch (e) { console.error(e); $('#jGo').disabled = false; msg.textContent = '연결에 문제가 있어요. 와이파이를 확인해요.'; }
+}
+async function enterStudent({ code, classId, no }) {
+  Object.assign(S, { code, classId, no });
+  app().innerHTML = `<div class="join-bg"><div class="card center"><div class="serif" style="font-size:24px">막이 오르는 중… 🎭</div></div></div>`;
+  try {
+    const uid = await DB.signIn(); const ses = await DB.get(P.session(classId, uid));
+    if (!ses || ses.studentNo !== no) { localStorage.removeItem('thr_stu'); return showJoin(code); }
+    DB.set(P.session(classId, uid), { studentNo: no, lastSeen: Date.now() }).catch(() => { });
+    const [cls, groups, learn, quiz, fav, selfRef, aud] = await Promise.all([DB.get(P.cls(classId)), DB.list(P.groups(classId)), DB.get(P.learn(classId, no)), DB.get(P.quiz(classId, no)), DB.get(P.favorite(classId, no)), DB.get(P.selfRef(classId, no)), DB.list(P.audience(classId, no))]);
+    S.cls = cls || {}; S.groups = (groups || []).sort((a, b) => (a.order || 0) - (b.order || 0)); S.learn = learn || { done: {} }; S.learn.done = S.learn.done || {};
+    S.quiz = quiz || {}; S.fav = fav || {}; S.selfRef = selfRef || {}; S.aud = Object.fromEntries((aud || []).map(a => [a.id, a]));
+    // 학급 설정·모둠 정보는 실시간으로 받기 (공연 진행, 감상 카드 열림 등)
+    S.globalUnsub = [DB.watchDoc(P.cls(classId), d => { if (d) { S.cls = d; if (S.view === 'audience') renderAudience(); } }), DB.watchCol(P.groups(classId), gs => { S.groups = gs.sort((a, b) => (a.order || 0) - (b.order || 0)); if (S.view === 'hub') showHub(); else if (S.view === 'work' && S.onPick) showGroupPick(); else if (S.view === 'audience') renderAudience(); })];
+    updSummary(); showHub();
+  } catch (e) { console.error(e); app().innerHTML = `<div class="join-bg"><div class="card center"><h3>연결에 실패했어요</h3><button class="btn pri" onclick="location.reload()">다시 시도</button></div></div>`; }
+}
+function shell(active, inner) {
+  const T = (id, l) => `<button class="navtab ${active === id ? 'on' : ''}" data-go="${id}">${l}</button>`;
+  return `<div class="s-top"><div class="logo">🎭 STORY TO STAGE</div><div class="grow"></div>${T('hub', '🏠 홈')}${T('lesson', '📖 극본 교실')}${T('quiz', '✅ 퀴즈')}${T('fav', '💭 나의 장면')}${T('work', '✍️ 극본 작업실')}${T('rehearsal', '🎬 리허설')}${T('audience', '🎟️ 감상')}${T('self', '🪞 성찰')}<span class="me">${esc(S.no)}번</span></div><div class="s-main">${inner}</div>`;
+}
+function bindNav() { $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go)); }
+function go(v, arg) { clearWatch(); S.view = v; ({ hub: showHub, lesson: () => showLesson(arg), quiz: () => showQuizMenu(), fav: showFav, work: showGroupPick, rehearsal: showRehearsal, audience: showAudience, self: showSelf })[v](); }
+
+/* ---------- 홈 ---------- */
+function showHub() {
+  S.view = 'hub'; const g = myGroup(); const ld = Object.keys(S.learn.done || {}).length;
+  const tk = (n, ses, title, desc, go, state, extra = '') => `<button class="ticket ${state}" data-step="${go}"><div class="stub"><b>${n}</b><span>${ses}</span></div><div class="body"><div class="row"><h3 class="grow">${title}</h3>${state === 'done' ? '<span class="chip sage">완료 ✓</span>' : state === 'now' ? '<span class="chip">지금 할 차례</span>' : ''}</div><p>${desc}</p>${extra}</div></button>`;
+  const qa = S.quiz.A?.completed, qb = S.quiz.B?.completed;
+  const perfDone = Object.keys(S.cls.performance?.done || {}).length;
+  app().innerHTML = shell('hub', `<div class="hero curtain"><div class="valance"></div><div class="stagein"><div class="kick">TONIGHT'S PLAY</div><h1>「샬럿의 거미줄」 — 이야기가 무대가 되다</h1><p>극본의 구성 요소를 알고, 인상 깊은 장면을 감상하고, 친구들과 함께 무대를 만들어요.</p><p class="small" style="opacity:.75">${esc(WORK.by)}</p></div><div style="height:18px"></div></div>
+    <div class="tickets mt2">
+      ${tk('1', '1차시', '📖 극본 교실 · 작품 만나기', '이야기와 극본의 차이, 해설·대사·지문을 배우고 작품의 인물·사건·배경을 살펴봐요.', 'lesson', ld >= LESSON_PAGES.length ? 'done' : 'now', `<div class="bar"><i style="width:${ld / LESSON_PAGES.length * 100}%"></i></div>`)}
+      ${tk('1', '1차시', '✅ 작품·극본 퀴즈', '퀴즈 A(작품 이해)와 퀴즈 B(극본의 구성 요소)를 풀어요.', 'quiz', qa && qb ? 'done' : '', `<div class="small muted">퀴즈 A ${qa ? S.quiz.A.score + '/' + S.quiz.A.total : '-'} · 퀴즈 B ${qb ? S.quiz.B.score + '/' + S.quiz.B.total : '-'}</div>`)}
+      ${tk('1', '1차시', '💭 MY FAVORITE SCENE', '가장 인상 깊었던 장면과 그 까닭, 느낌을 기록해요.', 'fav', S.fav.submitted ? 'done' : '')}
+      ${tk('2', '2·3차시', '✍️ OUR STAGE 극본 작업실', g ? `${esc(g.name)} 모둠원과 함께 대본을 실시간으로 써요. 역할과 할 일도 정해요.` : '선생님이 모둠을 정하면 열려요.', 'work', g ? '' : 'locked')}
+      ${tk('3', '3차시', '🎬 리허설 체크', '대사·지문·말투·몸짓·동선·소품을 함께 점검하고 수정할 점을 기록해요.', 'rehearsal', g ? '' : 'locked')}
+      ${tk('4', '4차시', '🎟️ AUDIENCE NOTE', `친구들의 공연을 보고 감상을 남겨요. (공연이 끝난 모둠 ${perfDone}개)`, 'audience', Object.keys(S.aud).length ? '' : '')}
+      ${tk('4', '4차시', '🪞 나의 연극 돌아보기', '내 역할과 기여, 잘한 점과 어려웠던 점을 돌아봐요.', 'self', S.selfRef.submitted ? 'done' : '')}
+    </div>`);
+  bindNav(); $$('[data-step]').forEach(b => b.onclick = () => { if (b.classList.contains('locked')) return toast('선생님이 모둠을 정하면 열려요'); go(b.dataset.step); });
+}
+
+/* ---------- 1차시: 극본 교실 ---------- */
+let LP = 0;
+function showLesson(i) {
+  S.view = 'lesson'; if (typeof i === 'number') LP = i;
+  const pg = LESSON_PAGES[LP], done = S.learn.done || {};
+  app().innerHTML = shell('lesson', `<div class="lesson"><div class="side-list">${LESSON_PAGES.map((p, k) => `<button class="${k === LP ? 'on' : ''} ${done[p.id] ? 'ok' : ''}" data-lp="${k}"><i>${done[p.id] ? '✓' : k + 1}</i><span>${p.title}</span></button>`).join('')}</div>
+    <div class="page"><div class="kick">${pg.kick}</div><h2>${pg.title}</h2><div><span class="lead">💡 ${pg.lead}</span></div><div id="lpBody"></div>
+    <div class="page-foot"><button class="btn" id="lpPrev" ${LP ? '' : 'disabled'}>← 이전</button><div class="grow"></div>${done[pg.id] ? '<span class="chip sage">확인했어요 ✓</span>' : ''}<button class="btn pri lg" id="lpNext">${LP === LESSON_PAGES.length - 1 ? '퀴즈 풀러 가기 →' : '이해했어요, 다음 →'}</button></div></div></div>`);
+  bindNav(); $$('[data-lp]').forEach(b => b.onclick = () => showLesson(+b.dataset.lp));
+  LESSON_RENDER[pg.id]($('#lpBody'));
+  $('#lpPrev').onclick = () => showLesson(LP - 1);
+  $('#lpNext').onclick = async () => { if (!done[pg.id]) { S.learn.done[pg.id] = Date.now(); DB.set(P.learn(S.classId, S.no), { done: { [pg.id]: Date.now() } }).catch(() => { }); updSummary(); } if (LP < LESSON_PAGES.length - 1) showLesson(LP + 1); else go('quiz'); };
+}
+const scriptHTML = (s, hl = '') => `<div class="scriptpaper"><div class="center serif" style="font-size:20px;font-weight:700">${esc(s.title)}</div><span class="nar ${hl === 'nar' ? 'hl-nar' : ''}">${esc(s.nar)}</span>${s.lines.map(([who, say, dir]) => `<div><span class="sp ${hl === 'who' ? 'hl-line' : ''}">${esc(who)}:</span> ${dir ? `<span class="dir ${hl === 'dir' ? 'hl-dir' : ''}">(${esc(dir)})</span>` : ''} <span class="${hl === 'line' ? 'hl-line' : ''}">${esc(say)}</span></div>`).join('')}</div>`;
+const LESSON_RENDER = {
+  p1(el) {
+    el.innerHTML = `<div class="grid2"><div class="cast" style="flex-direction:column"><b class="serif" style="font-size:20px">📘 이야기 글</b><span>• 이야기에서 어떤 일을 겪는 사람이나 사물을 <strong>인물</strong>, 일어나는 일을 <strong>사건</strong>, 이야기가 펼쳐지는 시간과 장소를 <strong>배경</strong>이라고 해요.<br>• 인물, 사건, 배경을 <strong>이야기의 구성 요소</strong>라고 해요.<br>• 서술자가 상황과 인물의 마음을 문장으로 설명해 줄 수 있어요.</span></div>
+      <div class="cast" style="flex-direction:column"><b class="serif" style="font-size:20px">🎭 극본</b><span>• 극본은 <strong>연극을 하려고 쓴 글</strong>이에요.<br>• 극본은 <strong>해설, 대사, 지문</strong>으로 이루어져요.<br>• 서술자 대신 인물의 대사와 지문으로 상황과 마음을 나타내요.<br>• 장면은 <strong>장</strong>(또는 막)으로 나누어요.</span></div></div>
+      <table class="cmp mt"><tr><th>비교</th><th>이야기 글</th><th>극본</th></tr><tr><td>무엇을 위해</td><td>읽는 사람이 이야기를 즐기도록</td><td>배우가 무대에서 연극을 하도록</td></tr><tr><td>상황 설명</td><td>서술자의 문장</td><td>해설과 지문</td></tr><tr><td>인물의 말</td><td>큰따옴표 속 대화</td><td>인물 이름 뒤에 쓰는 대사</td></tr><tr><td>인물의 마음</td><td>서술자가 설명하기도 함</td><td>대사·지문(표정, 행동, 말투)으로 드러냄</td></tr><tr><td>장면 나누기</td><td>문단, 장</td><td>장, 막</td></tr></table>`;
+  },
+  p2(el) {
+    let hl = 'nar'; const D = { nar: ['해설', '대체로 극본의 첫 부분에서 때, 곳, 등장인물, 무대 배경 같은 것을 설명하는 부분'], line: ['대사', '극본에서 인물이 직접 하는 말'], dir: ['지문', '극본에서 인물의 표정, 행동, 말투 같은 것을 설명하려고 괄호로 표현한 부분'], who: ['인물 이름', '대사 앞에 누가 말하는지 알려 줘요. (해설·대사·지문과 함께 극본의 모양을 이루어요)'] };
+    const draw = () => { el.innerHTML = `<div class="elem-legend">${Object.entries(D).map(([k, v]) => `<button data-hl="${k}" class="${hl === k ? 'on' : ''}">${v[0]} 찾기</button>`).join('')}</div><div class="grid2"><div>${scriptHTML(MINI_SCRIPT, hl)}<div class="tiny muted mt">※ 이해를 돕기 위해 만든 예시 극본이에요.</div></div><div class="col"><div class="summary"><b style="font-size:20px">${D[hl][0]}</b><br>${D[hl][1]}</div>${hl === 'dir' ? '<div class="warnbox">지문은 소리 내어 읽는 말이 아니라 <b>어떻게 연기할지</b> 알려 주는 부분이에요. 낭독할 때 지문을 보고 목소리와 몸짓을 정해요.</div>' : ''}${hl === 'nar' ? '<div class="warnbox">「샬럿의 거미줄」의 해설에는 때(어느 해 늦여름), 곳(주커만 농장의 헛간), 나오는 인물이 나와요.</div>' : ''}<div class="cast"><div class="av">🧩</div><div><b>극본은 연극을 하려고 쓴 글이에요.</b><span>극본은 해설, 대사, 지문으로 이루어져요.</span></div></div></div></div>`; $$('[data-hl]', el).forEach(b => b.onclick = () => { hl = b.dataset.hl; draw(); }); };
+    draw();
+  },
+  p3(el) {
+    el.innerHTML = `<div class="grid2"><div><b class="serif">📘 이야기 글로 쓰면</b><div class="qscript mt" style="font-family:var(--font)">${esc(STORY_VS_SCRIPT.story)}</div></div><div><b class="serif">🎭 극본으로 바꾸면</b><div class="qscript mt">${esc(STORY_VS_SCRIPT.script).replace(/\(([^)]*)\)/g, '<span style="color:var(--sky)">($1)</span>').replace(/\n/g, '<br>')}</div></div></div>
+      <div class="summary mt">✔ 서술자의 설명 "몸이 부르르 떨렸다" → <b>지문</b> (잠에서 깨어 몸을 부르르 떨며)<br>✔ 인물이 하는 말 → <b>대사</b><br>✔ "걱정스러운 목소리로" → <b>지문</b>으로 말투를 알려 줘요.</div>
+      <div class="card flat mt"><b>🧪 바꿔 보기</b> <span class="small muted">"러비는 깜짝 놀라 큰 소리로 주커만 씨를 불렀다."를 극본으로 바꾸려면?</span><div class="col mt">${['러비: 깜짝 놀라 큰 소리로 주커만 씨를 불렀다.', '러비: (깜짝 놀라 큰 소리로) 주커만 씨! 빨리 와 보세요!', '(러비: 주커만 씨!)'].map((o, i) => `<button class="pick" data-cv="${i}">${o}</button>`).join('')}</div><div id="cvOut"></div></div>`;
+    $$('[data-cv]', el).forEach(b => b.onclick = () => { const ok = b.dataset.cv === '1'; $$('[data-cv]', el).forEach(x => x.className = 'pick'); b.classList.add(ok ? 'good' : 'bad'); $('#cvOut', el).innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? '정답! 행동과 말투는 괄호 속 지문으로, 하는 말은 대사로 썼어요.' : '극본에서는 인물의 말을 대사로 쓰고, 행동·말투는 괄호 속 지문으로 나타내요.'}</div>`; });
+  },
+  p4(el) {
+    el.innerHTML = `<div class="summary"><b>📜 앞이야기</b><br>${esc(PREV_STORY)}</div>
+      <div class="scriptpaper mt"><div class="center serif" style="font-size:22px;font-weight:700">${WORK.title}</div><div class="center small muted" style="font-family:var(--font)">${WORK.by}</div><span class="nar hl-nar">● 때: ${WORK.when}<br>● 곳: ${WORK.where}<br>● 나오는 인물: 샬럿, 윌버, 펀 애러블, 에이버리 애러블, 존 애러블, 마사 애러블, 호머 주커만, 에디스 주커만, 러비, 거위, 수거위, 새끼 양, 양, 템플턴</span></div>
+      <div class="card flat mt"><b>🔍 위 노란 부분은 극본의 무엇일까요?</b><div class="row wrap mt">${['해설', '대사', '지문'].map(o => `<button class="pick" data-q4="${o}">${o}</button>`).join('')}</div><div id="q4Out"></div></div>`;
+    $$('[data-q4]', el).forEach(b => b.onclick = () => { const ok = b.dataset.q4 === '해설'; $$('[data-q4]', el).forEach(x => x.className = 'pick'); b.classList.add(ok ? 'good' : 'bad'); $('#q4Out', el).innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? '맞아요! 극본의 첫 부분에서 때, 곳, 나오는 인물을 알려 주는 해설이에요. 이야기의 배경도 여기서 알 수 있어요.' : '극본의 첫 부분에서 때, 곳, 등장인물을 알려 주는 부분이 무엇이었는지 떠올려 보세요.'}</div>`; });
+  },
+  p5(el) {
+    el.innerHTML = `<div class="grid2">${CAST.map(c => `<div class="cast"><div class="av">${c.ico}</div><div><b>${c.name}</b><span>${c.desc}</span></div></div>`).join('')}</div>
+      <h3 class="mt2">🔗 인물 관계</h3><div class="col">${RELATIONS.map(r => `<div class="row" style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px"><span class="chip wine">${r[0]}</span>→<span class="chip navy">${r[1]}</span><span class="grow">${r[2]}</span></div>`).join('')}</div>`;
+  },
+  p6(el) {
+    el.innerHTML = `<div class="timeline">${EVENTS.map(e => `<div class="ev"><i>${e.act}</i><div style="line-height:1.65">${e.t}</div></div>`).join('')}</div><div class="warnbox mt">💡 극본은 <b>장</b>으로 장면을 나누어요. 장이 바뀌면 등장인물, 시간, 상황이 바뀌기도 해요. 교과서에는 4장이 빠져 있어서 3장 다음이 5장이에요.</div>`;
+  },
+  p7(el) {
+    el.innerHTML = `<div class="grid3">${[['🎬 장면', '어느 장, 누가 무엇을 하는 장면인지'], ['🔍 까닭', '그 장면의 인물의 말·행동·상황 중 무엇 때문인지'], ['💗 느낌', '그 장면을 보며 든 나의 생각이나 느낌']].map(x => `<div class="cast" style="flex-direction:column"><b class="serif" style="font-size:20px">${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+      <div class="summary mt"><b>예시</b><br>"내가 가장 인상 깊었던 부분은 <u>3장에서 동물들이 윌버를 살리려고 거미줄에 새길 글자를 함께 정하는 장면</u>이다. 왜냐하면 <u>처음엔 자기 이익만 생각하던 템플턴까지 돕기로 했기</u> 때문이다. 이 부분을 읽고 나는 <u>친구를 위해 모두가 힘을 모으는 모습이 따뜻하다</u>고 느꼈다."</div>
+      <div class="warnbox mt">✍️ 장면만 쓰지 말고 <b>까닭</b>과 <b>느낌</b>을 함께 써야 해요. 인물의 대사나 지문을 근거로 들면 더 구체적이에요.</div><button class="btn gold mt" id="toFav">💭 나의 장면 기록하러 가기</button>`;
+    $('#toFav', el).onclick = () => go('fav');
+  }
+};
+
+/* ---------- 퀴즈 ---------- */
+const QZ = { set: 'A', i: 0, pick: [], tries: 0, locked: false };
+const quizSet = k => k === 'A' ? QUIZ_A : QUIZ_B;
+function showQuizMenu() {
+  S.view = 'quiz'; const A = S.quiz.A || {}, B = S.quiz.B || {};
+  const c = (k, t, d) => { const r = S.quiz[k] || {}; return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">${t}</h3>${r.completed ? `<span class="chip sage">${r.score} / ${r.total}</span>` : ''}</div><p class="muted">${d}</p><div class="row"><button class="btn pri" data-qs="${k}">${r.completed ? '결과와 해설 보기' : Object.keys(r.answers || {}).length ? '이어서 풀기' : '시작하기'}</button></div></div>`; };
+  app().innerHTML = shell('quiz', `<div class="quiz"><h2>✅ 1차시 퀴즈</h2><div class="col">${c('A', '퀴즈 A · 「샬럿의 거미줄」 이해', `인물, 관계, 사건의 흐름, 배경, 원인과 결과 (${QUIZ_A.length}문항)`)}${c('B', '퀴즈 B · 극본의 구성 요소', `극본의 뜻, 해설·대사·지문, 이야기를 극본으로 바꾸기 (${QUIZ_B.length}문항)`)}</div><p class="small muted mt">틀려도 괜찮아요. 한 번 더 도전할 수 있고, 해설을 꼭 읽어 보세요. 퀴즈 점수는 학습 확인용이에요.</p></div>`);
+  bindNav(); $$('[data-qs]').forEach(b => b.onclick = () => startQuiz(b.dataset.qs));
+}
+function startQuiz(k) {
+  QZ.set = k; const r = S.quiz[k] = S.quiz[k] || { answers: {} }; r.answers = r.answers || {};
+  if (r.completed) return quizResult(k);
+  const qs = quizSet(k); QZ.i = qs.findIndex(q => !r.answers[q.id]); if (QZ.i < 0) QZ.i = 0; QZ.pick = []; QZ.tries = 0; QZ.locked = false; renderQ();
+}
+// 보기 섞기: 정답 판정은 원래 번호(data-o)로, 화면 순서만 섞어요. 학생·문항마다 같은 순서가 유지돼요.
+function qPerm(q, n) {
+  let h = 2166136261; for (const ch of q.id + '|' + (S.no || '') + '|' + (S.cid || S.classId || '')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const rnd = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; };
+  const a = [...Array(n).keys()];
+  for (let t = 0; t < 20; t++) { for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } if ((q.type !== 'order' && q.type !== 'match') || a.some((v, i) => v !== i)) break; }
+  if ((q.type === 'order' || q.type === 'match') && a.every((v, i) => v === i) && n > 1) a.reverse();
+  return a;
+}
+function renderQ() {
+  const qs = quizSet(QZ.set), q = qs[QZ.i], r = S.quiz[QZ.set];
+  const tl = { mc: '객관식', ox: 'O / X', multi: '모두 고르기', match: '연결하기', order: '순서대로 누르기' }[q.type];
+  let body = q.script ? `<div class="qscript">${esc(q.script).replace(/\(([^)]*)\)/g, '<span style="color:var(--sky)">($1)</span>')}</div>` : '';
+  if (q.type === 'ox') body += `<div class="ox">${['O', 'X'].map((o, i) => `<button class="qopt" data-o="${i}" style="color:${i ? '#a33' : 'var(--sky)'}">${o}</button>`).join('')}</div>`;
+  else if (q.type === 'match') body += q.left.map((l, li) => `<div class="match-row"><div class="l">${l}</div><select class="inp" data-m="${li}" style="font-size:16px;font-weight:700"><option value="">— 골라요 —</option>${qPerm(q, q.opts.length).map(oi => `<option value="${oi}">${q.opts[oi]}</option>`).join('')}</select></div>`).join('');
+  else body += qPerm(q, q.opts.length).map((i, pos) => `<button class="qopt" data-o="${i}"><span class="mk">${q.type === 'multi' ? '☐' : q.type === 'order' ? '·' : pos + 1}</span>${esc(q.opts[i])}</button>`).join('');
+  app().innerHTML = shell('quiz', `<div class="quiz"><div class="row" style="margin-bottom:10px"><b class="serif">퀴즈 ${QZ.set}</b><div class="grow"></div><span class="chip">${QZ.i + 1} / ${qs.length}</span></div><div class="bar" style="margin-bottom:14px"><i style="width:${Object.keys(r.answers).length / qs.length * 100}%"></i></div>
+    <div class="qcard"><span class="chip violet">${tl}</span> <span class="chip gray">${q.area}</span><h2 style="font-size:25px;line-height:1.45;margin:12px 0 16px">${esc(q.q)}</h2>${body}<div id="qfb"></div><div class="row mt"><div class="grow small muted" id="qHint"></div><button class="btn pri lg" id="qCheck">정답 확인</button></div></div></div>`);
+  bindNav();
+  const sync = () => $$('[data-o]').forEach(b => { const i = +b.dataset.o, on = QZ.pick.includes(i); b.classList.toggle('sel', on); const mk = $('.mk', b); if (!mk) return; if (q.type === 'multi') mk.textContent = on ? '☑' : '☐'; if (q.type === 'order') mk.textContent = on ? QZ.pick.indexOf(i) + 1 : '·'; });
+  $$('[data-o]').forEach(b => b.onclick = () => { if (QZ.locked) return; const i = +b.dataset.o; if (q.type === 'multi' || q.type === 'order') QZ.pick = QZ.pick.includes(i) ? QZ.pick.filter(x => x !== i) : [...QZ.pick, i]; else QZ.pick = [i]; sync(); });
+  $$('[data-m]').forEach(s => s.onchange = () => { QZ.pick = $$('[data-m]').map(x => x.value === '' ? -1 : +x.value); });
+  $('#qCheck').onclick = checkQ;
+}
+function quizRight(q, pick) { if (q.type === 'match' || q.type === 'order') return pick.join(',') === q.answer.join(','); return [...q.answer].sort().join(',') === [...pick].sort().join(','); }
+function fmtAns(q, arr) { if (!arr) return '-'; if (q.type === 'ox') return ['O', 'X'][arr[0]]; if (q.type === 'match') return arr.map((x, i) => `${q.left[i]}→${q.opts[x] ?? '?'}`).join(', '); return arr.map(i => q.opts[i]).join(q.type === 'order' ? ' → ' : ', '); }
+async function checkQ() {
+  const qs = quizSet(QZ.set), q = qs[QZ.i], r = S.quiz[QZ.set];
+  if (QZ.locked) { QZ.i++; QZ.pick = []; QZ.tries = 0; QZ.locked = false; if (QZ.i >= qs.length || qs.slice(QZ.i).every(x => r.answers[x.id])) return finishQuiz(); return renderQ(); }
+  const need = q.type === 'match' ? q.left.length : q.type === 'order' ? q.opts.length : 1;
+  if (q.type === 'match' ? QZ.pick.length !== need || QZ.pick.includes(-1) : q.type === 'order' ? QZ.pick.length !== need : !QZ.pick.length) return toast(q.type === 'order' ? '모든 카드를 순서대로 눌러요' : '답을 골라 주세요');
+  QZ.tries++; const ok = quizRight(q, QZ.pick);
+  if (!ok && QZ.tries < 2) { $('#qfb').innerHTML = `<div class="fb no"><b>다시 생각해 볼까요? 🤔</b><br>${q.wrong}</div>`; QZ.pick = []; $$('[data-o]').forEach(b => { b.classList.remove('sel'); const mk = $('.mk', b); if (mk && q.type === 'multi') mk.textContent = '☐'; if (mk && q.type === 'order') mk.textContent = '·'; }); $$('[data-m]').forEach(s => s.value = ''); $('#qHint').textContent = '한 번 더 도전할 수 있어요!'; return; }
+  QZ.locked = true;
+  if (q.type === 'match') $$('[data-m]').forEach((s, li) => { s.disabled = true; s.style.borderColor = +s.value === q.answer[li] ? 'var(--sage)' : 'var(--rose)'; });
+  else if (q.type !== 'order') $$('[data-o]').forEach(b => { const i = +b.dataset.o; if (q.answer.includes(i)) b.classList.add('right'); else if (QZ.pick.includes(i)) b.classList.add('wrong'); });
+  $('#qfb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? '정답이에요! 🎉' : '정답: ' + esc(fmtAns(q, q.answer))}</b><br><b>정답 해설</b> ${q.explain}${ok ? '' : `<br><b>다시 보기</b> ${q.wrong}`}<br><b>핵심</b> ${q.concept}</div>`;
+  $('#qCheck').textContent = QZ.i === qs.length - 1 ? '결과 보기 →' : '다음 문제 →';
+  const rec = { choice: QZ.pick, correct: ok, attempts: QZ.tries, firstTry: ok && QZ.tries === 1, at: Date.now() };
+  r.answers[q.id] = rec; r.score = Object.values(r.answers).filter(a => a.correct).length; r.total = qs.length;
+  DB.set(P.quiz(S.classId, S.no), { [QZ.set]: { answers: { [q.id]: rec }, score: r.score, total: qs.length } }).catch(() => toast('저장이 늦어지고 있어요', 'err'));
+}
+async function finishQuiz() { const r = S.quiz[QZ.set]; r.completed = true; r.completedAt = Date.now(); await DB.set(P.quiz(S.classId, S.no), { [QZ.set]: { completed: true, completedAt: r.completedAt, score: r.score, total: r.total } }).catch(() => { }); updSummary(); quizResult(QZ.set, true); }
+function quizResult(k, fresh = false) {
+  const qs = quizSet(k), r = S.quiz[k];
+  app().innerHTML = shell('quiz', `<div class="quiz"><div class="qcard center">${fresh ? '<div style="font-size:56px">👏</div>' : ''}<h2>퀴즈 ${k} 결과</h2><div style="font-size:40px;font-weight:900;color:var(--wine)">${r.score} / ${r.total}</div><div class="row mt" style="justify-content:center"><button class="btn" data-go="quiz">퀴즈 목록</button>${k === 'A' && !S.quiz.B?.completed ? '<button class="btn pri" id="toB">퀴즈 B 풀기 →</button>' : '<button class="btn pri" data-go="fav">💭 나의 장면 쓰러 가기</button>'}</div></div>
+    <div class="qcard mt"><h3 style="margin-top:0">📋 문제 다시 보기 <span class="small muted">틀린 문제는 해설을 꼭 읽어요</span></h3>${qs.map((q, i) => { const a = r.answers?.[q.id]; return `<div class="card flat" style="margin-bottom:8px;padding:14px"><div class="row"><b class="grow">${i + 1}. ${esc(q.q)}</b>${a ? (a.correct ? '<span class="chip sage">정답</span>' : '<span class="chip coral">오답</span>') : ''}</div>${q.script ? `<div class="qscript mt" style="margin-bottom:0">${esc(q.script)}</div>` : ''}<div class="small mt">내 답: ${esc(fmtAns(q, a?.choice))} · <b>정답: ${esc(fmtAns(q, q.answer))}</b></div><div class="small muted mt" style="line-height:1.6">💡 ${q.explain}</div></div>`; }).join('')}</div></div>`);
+  bindNav(); const tb = $('#toB'); if (tb) tb.onclick = () => startQuiz('B');
+}
+
+/* ---------- MY FAVORITE SCENE ---------- */
+function showFav() {
+  S.view = 'fav'; const f = S.fav;
+  app().innerHTML = shell('fav', `<div style="max-width:960px;margin:0 auto"><div class="kick small" style="color:var(--wine3);font-weight:800;letter-spacing:2px">1차시 · 개인 기록</div><h2 style="font-size:30px;margin:4px 0">MY FAVORITE SCENE. 내가 기억하는 장면</h2>
+    <div class="warnbox">✍️ 길게 쓰기 어렵다면 <b>문장 시작 예시</b> 단추를 눌러 이어서 써 보세요. 인물의 <b>말(대사)이나 행동(지문)</b>을 근거로 들면 더 구체적이에요.</div>
+    <div class="card mt"><label class="lab">어느 장의 장면인가요?</label><div class="row wrap">${['앞이야기', '1장', '2장', '3장', '5장'].map(a => `<button class="pick ${f.act === a ? 'sel' : ''}" data-act="${a}">${a}</button>`).join('')}</div>
+      <label class="lab mt">그 장면에 나오는 인물 (여러 명 선택 가능)</label><div class="row wrap">${CAST.map(c => c.name).map(n => `<button class="pick ${(f.chars || []).includes(n) ? 'sel' : ''}" data-ch="${n}">${n}</button>`).join('')}</div></div>
+    ${FAV_Q.map(([k, q, st]) => `<div class="card mt"><label class="lab" style="font-size:16px">${q}</label><button class="btn xs" data-st="${k}">문장 시작 예시: ${esc(st)}</button><textarea class="inp mt" id="fq_${k}" rows="3">${esc(f[k] || '')}</textarea></div>`).join('')}
+    <div class="card mt"><label class="lab" style="font-size:16px">5. 근거가 된 대사나 행동 (선택)</label><textarea class="inp" id="fq_evidence" rows="2" placeholder="예: 샬럿이 &quot;최선을 다해서 써 볼게요&quot;라고 말한 부분">${esc(f.evidence || '')}</textarea></div>
+    <div class="row mt"><span class="savest" id="favSt">${f.updatedAt ? '저장됨' : ''}</span><div class="grow"></div><button class="btn pri lg" id="favSubmit">${f.submitted ? '수정 내용 제출 ✓' : '제출하기 ✓'}</button></div></div>`);
+  bindNav();
+  const save = debounce(async () => { const d = { act: f.act || '', chars: f.chars || [], evidence: $('#fq_evidence').value, updatedAt: Date.now() }; FAV_Q.forEach(([k]) => d[k] = $('#fq_' + k).value); Object.assign(S.fav, d); $('#favSt').className = 'savest ing'; $('#favSt').textContent = '저장 중…'; try { await DB.set(P.favorite(S.classId, S.no), d); const st = $('#favSt'); if (st) { st.className = 'savest ok'; st.textContent = '저장됨 ' + fmtTime(Date.now()).split(' ')[1]; } } catch (e) { const st = $('#favSt'); if (st) st.textContent = '저장 실패'; } }, 800);
+  $$('[data-act]').forEach(b => b.onclick = () => { f.act = b.dataset.act; $$('[data-act]').forEach(x => x.classList.toggle('sel', x === b)); save(); });
+  $$('[data-ch]').forEach(b => b.onclick = () => { const n = b.dataset.ch; f.chars = (f.chars || []).includes(n) ? f.chars.filter(x => x !== n) : [...(f.chars || []), n]; b.classList.toggle('sel'); save(); });
+  $$('[data-st]').forEach(b => b.onclick = () => { const t = $('#fq_' + b.dataset.st); const st = FAV_Q.find(x => x[0] === b.dataset.st)[2]; if (!t.value.trim()) t.value = st; else t.value += '\n' + st; t.focus(); save(); });
+  $$('textarea[id^=fq_]').forEach(t => t.oninput = save);
+  $('#favSubmit').onclick = async () => { save.flush(); const miss = FAV_Q.filter(([k]) => !$('#fq_' + k).value.trim() || /○○/.test($('#fq_' + k).value)); if (miss.length) return toast(`${miss.map(m => m[0] === 'scene' ? '1번' : m[0] === 'what' ? '2번' : m[0] === 'why' ? '3번' : '4번').join(', ')} 질문을 완성해 주세요 (○○를 바꿔 써요)`, 'err'); await DB.set(P.favorite(S.classId, S.no), { submitted: true, submittedAt: Date.now() }); S.fav.submitted = true; updSummary(); toast('제출했어요! 🎭', 'ok'); showHub(); };
+}
+
+/* =====================================================================
+   OUR STAGE — 모둠 공동 극본 작업실 (실시간 공동 편집)
+   · 대본의 한 줄 = Firestore 문서 하나 → 서로 다른 줄을 동시에 고쳐도 덮어쓰지 않음
+   · 같은 줄은 "○번 편집 중" 표시로 충돌을 줄이고, 지운 줄은 숨김 처리(복구 가능)
+   · 모든 추가·수정·삭제·이동은 contrib 기록으로 남음 (학생별 기여 확인)
+   ===================================================================== */
+function showGroupPick() {
+  S.view = 'work'; S.onPick = true; const mine = myGroup();
+  app().innerHTML = shell('work', `<h2>✍️ 우리 모둠 입장하기</h2><p class="muted">내가 속한 모둠을 눌러 입장해요. 다른 모둠의 대본은 고칠 수 없어요.</p>
+    ${S.groups.length ? `<div class="aud-grid">${S.groups.map(g => { const isMine = (g.members || []).includes(S.no); return `<div class="aud"><div class="top">🎭 ${esc(g.name)} <span class="grow"></span>${isMine ? '<span class="chip">내 모둠</span>' : ''}</div><div class="bd"><div class="small muted">모둠원: ${(g.members || []).map(n => n + '번').join(', ') || '-'}</div><div class="small mt">공연할 장면: <b>${esc(g.scene || '아직 정하지 않음')}</b></div><div class="row mt">${isMine ? `<button class="btn pri" data-enter="${g.id}">입장하기 →</button>` : S.cls.viewOthers ? `<button class="btn sm" data-view="${g.id}">대본 구경하기 (읽기 전용)</button>` : '<span class="small muted">🔒 다른 모둠</span>'}</div></div></div>`; }).join('')}</div>` : '<div class="card center muted">선생님이 아직 모둠을 만들지 않았어요.</div>'}`);
+  bindNav();
+  $$('[data-enter]').forEach(b => b.onclick = () => openWork(b.dataset.enter, false));
+  $$('[data-view]').forEach(b => b.onclick = () => openWork(b.dataset.view, true));
+  if (mine && QS.get('auto') === 'work') openWork(mine.id, false);
+}
+const W = { gid: null, ro: false, meta: {}, lines: [], roles: {}, tasks: {}, contrib: [], undo: [], who: null, tab: 'script' };
+function logContrib(action, detail = {}) { if (W.ro) return; DB.add(P.contrib(S.classId, W.gid), { no: W.who, action, ...detail, at: Date.now() }).catch(() => { }); }
+function openWork(gid, ro = false, who = null) {
+  S.onPick = false; clearWatch(); Object.assign(W, { gid, ro, meta: {}, lines: [], roles: {}, tasks: {}, contrib: [], undo: [], who: who || S.no, tab: W.tab || 'script' });
+  const g = (S.groups || []).find(x => x.id === gid) || (T.groups || []).find(x => x.id === gid) || {};
+  W.group = g; const teacherMode = !!who;
+  const host = teacherMode ? $('#wkHost') : app();
+  const inner = `<div class="work"><div class="doc"><div class="doc-head"><span class="chip wine">🎭 ${esc(g.name || '')}</span><input class="inp" id="mTitle" placeholder="극본 제목" style="max-width:320px;font-family:var(--serif);font-size:20px;font-weight:700" ${ro ? 'readonly' : ''}><div class="grow"></div><div class="presence" id="presence"></div><span class="savest" id="wSave">불러오는 중</span>${ro ? '<span class="chip gray">읽기 전용</span>' : '<button class="btn sm" id="wUndo" title="내가 한 작업 되돌리기">↶ 실행 취소</button>'}</div>
+    <div class="doc-body"><div class="meta-grid"><div><label class="lab">📌 공연할 장면</label><select class="inp" id="mScene" ${ro ? 'disabled' : ''}><option value="">— 골라요 —</option>${['1장', '2장', '3장', '5장', '앞이야기를 새로 꾸미기', '기타(직접 구성)'].map(s => `<option>${s}</option>`).join('')}</select><input class="inp mt" id="mSceneNote" placeholder="장면 설명 (예: 윌버가 오해해서 도망치는 장면)" ${ro ? 'readonly' : ''}></div>
+      <div><label class="lab">🏠 장소 및 배경 (해설)</label><textarea class="inp" id="mSetting" rows="3" placeholder="때: 어느 해 늦여름 아침 / 곳: 주커만 농장의 헛간 / 무대: …" ${ro ? 'readonly' : ''}></textarea></div>
+      <div><label class="lab">👥 등장인물</label><div id="mChars" class="row wrap"></div>${ro ? '' : '<div class="row mt"><input class="inp" id="mCharIn" placeholder="인물 이름 (예: 윌버)"><button class="btn sm" id="mCharAdd">추가</button></div>'}</div>
+      <div><label class="lab">🧺 소품 목록</label><div id="mProps" class="col" style="gap:4px"></div>${ro ? '' : '<div class="row mt"><input class="inp" id="mPropIn" placeholder="소품 (예: 여물통)"><button class="btn sm" id="mPropAdd">추가</button></div>'}</div></div>
+      <div class="row" style="margin:4px 0 8px"><b class="serif" style="font-size:19px" class="grow">📜 대본</b><span class="small muted" style="margin-left:8px">대사는 <b style="color:var(--wine)">인물: 말</b>, 지문은 <b style="color:var(--sky)">(행동·표정·말투)</b>, 해설은 <b style="color:#8a6a1a">때·곳·무대</b></span></div>
+      <div id="lines"></div>
+      ${ro ? '' : `<div class="addbar"><select class="inp" id="addWho" style="max-width:170px"></select><button class="btn pri sm" data-add="line">＋ 대사</button><button class="btn sm" data-add="dir" style="color:var(--sky)">＋ 지문</button><button class="btn sm" data-add="nar" style="color:#8a6a1a">＋ 해설</button><button class="btn sm" data-add="scene">＋ 장면 나누기</button></div>`}
+      <div class="row mt"><label class="lab" style="margin:0">준비 상태</label><select class="inp" id="mStatus" style="max-width:200px" ${ro ? 'disabled' : ''}>${['초안 작성 중', '수정 중', '연습 중', '최종 완성'].map(s => `<option>${s}</option>`).join('')}</select>${''}</div>
+      <div id="tNote" class="mt"></div></div></div>
+    <div class="side-panel"><div class="panel"><h4>🎭 역할 분담</h4><div id="pRoles"></div></div><div class="panel"><h4>✅ 모둠 할 일</h4><div id="pTasks"></div></div><div class="panel"><h4>📝 작업 기록</h4><div id="pHist" style="max-height:260px;overflow:auto"></div></div></div></div>`;
+  if (teacherMode) host.innerHTML = inner; else { app().innerHTML = shell('work', `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-go="work">← 모둠 목록</button><h2 style="margin:0">OUR STAGE. 우리 모둠의 극본 작업실</h2></div>${inner}`); bindNav(); }
+  bindWorkMeta();
+  const c = S.classId || T.cid;
+  W.unsub = [
+    DB.watchDoc(P.script(c, gid), d => { W.meta = d || {}; renderMeta(); if (!document.activeElement?.matches?.('[data-rc]')) renderRoles(); }),
+    DB.watchCol(P.lines(c, gid), ls => { W.lines = ls; renderLines(); setWSave('ok', '실시간 연결됨'); }),
+    DB.watchCol(P.roles(c, gid), rs => { W.roles = Object.fromEntries(rs.map(r => [r.id, r])); renderRoles(); }),
+    DB.watchDoc(P.tasks(c, gid), d => { W.tasks = d?.items || {}; renderTasks(); }),
+    DB.watchCol(P.contrib(c, gid), cs => { W.contrib = cs.sort((a, b) => b.at - a.at); renderHist(); })
+  ];
+  S.unsub.push(...W.unsub);
+  if (!ro) { const ping = () => DB.set(P.group(c, gid) + '/presence/' + W.who, { no: W.who, at: Date.now() }).catch(() => { }); ping(); const iv = setInterval(ping, 20000); S.unsub.push(() => clearInterval(iv)); }
+  S.unsub.push(DB.watchCol(P.group(c, gid) + '/presence', ps => { const now = Date.now(); const on = ps.filter(p => now - p.at < 60000).map(p => p.no); const el = $('#presence'); if (el) el.innerHTML = on.map(n => `<span>● ${n === '교사' ? '선생님' : n + '번'}</span>`).join(''); }));
+}
+function setWSave(cls, t) { const s = $('#wSave'); if (s) { s.className = 'savest ' + cls; s.textContent = t; } }
+const wPath = () => ({ c: S.classId || T.cid, g: W.gid });
+function saveMeta(patch, label) { const { c, g } = wPath(); setWSave('ing', '저장 중…'); DB.set(P.script(c, g), { ...patch, updatedAt: Date.now(), updatedBy: W.who }).then(() => setWSave('ok', '저장됨 ' + fmtTime(Date.now()).split(' ')[1])).catch(e => setWSave('', '저장 실패')); if (label) logContrib('meta', { field: label, after: (v => typeof v === 'object' && v ? Object.values(v).map(x => typeof x === 'object' && x ? (x.name || (x.del ? '삭제' : x.ready != null ? (x.ready ? '준비됨' : '준비 안 됨') : '')) : String(x)).join(', ') : String(v ?? ''))(Object.values(patch)[0]).slice(0, 80) }); }
+function bindWorkMeta() {
+  if (W.ro) return;
+  const deb = {}; const bindIn = (id, key, label) => { const el = $('#' + id); el.oninput = () => { el.dataset.dirty = '1'; clearTimeout(deb[key]); deb[key] = setTimeout(() => saveMeta({ [key]: el.value }), 700); }; el.onblur = () => { if (el.dataset.dirty) { el.dataset.dirty = ''; logContrib('meta', { field: label, after: el.value.slice(0, 80) }); } }; };
+  bindIn('mTitle', 'title', '극본 제목'); bindIn('mSceneNote', 'sceneNote', '장면 설명'); bindIn('mSetting', 'setting', '장소 및 배경');
+  $('#mScene').onchange = e => { saveMeta({ scene: e.target.value }, '공연할 장면'); const { c, g } = wPath(); DB.set(P.group(c, g), { scene: e.target.value }).catch(() => { }); };
+  $('#mStatus').onchange = e => saveMeta({ status: e.target.value }, '준비 상태');
+  $('#mCharAdd').onclick = () => { const v = $('#mCharIn').value.trim(); if (!v) return; const id = 'c' + rid(5); saveMeta({ chars: { [id]: { name: v, at: Date.now() } } }, '등장인물 추가'); $('#mCharIn').value = ''; };
+  $('#mPropAdd').onclick = () => { const v = $('#mPropIn').value.trim(); if (!v) return; const id = 'p' + rid(5); saveMeta({ props: { [id]: { name: v, by: W.who, ready: false, at: Date.now() } } }, '소품 추가'); $('#mPropIn').value = ''; };
+  $$('[data-add]').forEach(b => b.onclick = () => addLine(b.dataset.add));
+  $('#wUndo').onclick = undoWork;
+}
+const liveChars = () => Object.entries(W.meta.chars || {}).filter(([, v]) => !v.del).map(([id, v]) => ({ id, ...v }));
+function renderMeta() {
+  const m = W.meta; const setv = (id, v) => { const el = $('#' + id); if (el && document.activeElement !== el && !el.dataset.dirty) el.value = v ?? ''; };
+  setv('mTitle', m.title); setv('mSceneNote', m.sceneNote); setv('mSetting', m.setting); setv('mScene', m.scene || W.group?.scene || ''); setv('mStatus', m.status || '초안 작성 중');
+  const ch = $('#mChars'); if (ch) { ch.innerHTML = liveChars().map(c => `<span class="chip wine">${esc(c.name)}${W.ro ? '' : ` <button class="btn xs ghost" data-delc="${c.id}" style="min-height:20px;padding:0 4px">✕</button>`}</span>`).join('') || '<span class="small muted">아직 없어요</span>'; $$('[data-delc]', ch).forEach(b => b.onclick = () => saveMeta({ chars: { [b.dataset.delc]: { del: true } } }, '등장인물 삭제')); }
+  const pr = $('#mProps'); if (pr) { const props = Object.entries(m.props || {}).filter(([, v]) => !v.del); pr.innerHTML = props.map(([id, p]) => `<label class="todo"><input type="checkbox" data-pr="${id}" ${p.ready ? 'checked' : ''} ${W.ro ? 'disabled' : ''}><span>${esc(p.name)}</span><span class="owner">${p.by ? p.by + (p.by === '교사' ? '' : '번') : ''}</span>${W.ro ? '' : `<button class="btn xs ghost" data-delp="${id}">✕</button>`}</label>`).join('') || '<span class="small muted">아직 없어요</span>'; $$('[data-pr]', pr).forEach(c => c.onchange = () => saveMeta({ props: { [c.dataset.pr]: { ready: c.checked } } }, '소품 준비')); $$('[data-delp]', pr).forEach(b => b.onclick = () => saveMeta({ props: { [b.dataset.delp]: { del: true } } }, '소품 삭제')); }
+  const aw = $('#addWho'); if (aw) { const cur = aw.value; aw.innerHTML = `<option value="">말하는 인물</option>${liveChars().map(c => `<option>${esc(c.name)}</option>`).join('')}<option>해설자</option>`; aw.value = cur; }
+  const tn = $('#tNote'); if (tn) tn.innerHTML = m.teacherNote ? `<div class="warnbox">👩‍🏫 <b>선생님 피드백</b><br>${nl2br(m.teacherNote)}</div>` : '';
+  renderLines();
+}
+const visLines = () => W.lines.filter(l => !l.deleted).sort((a, b) => (a.order || 0) - (b.order || 0));
+function lineRow(l) {
+  const other = l.editing && l.editing.no !== W.who && Date.now() - (l.editing.at || 0) < 45000;
+  const who = [l.author && `작성 ${l.author}${l.author === '교사' ? '' : '번'}`, l.editedBy && l.editedBy !== l.author && `수정 ${l.editedBy}${l.editedBy === '교사' ? '' : '번'}`].filter(Boolean).join('<br>');
+  const acts = W.ro ? '' : `<div class="acts"><button data-mv="-1" title="위로">↑</button><button data-mv="1" title="아래로">↓</button><button data-ins="line" title="아래에 대사 추가">＋대사</button><button data-ins="dir" title="아래에 지문 추가">＋지문</button><button data-del title="삭제">🗑</button></div>`;
+  if (l.type === 'scene') return `<div class="ln scene" data-id="${l.id}"><div class="gr">≡</div><input value="${esc(l.text || '')}" placeholder="장면 이름 (예: 1장 — 헛간의 아침)" ${W.ro ? 'readonly' : ''}><div class="who">${other ? `✏️ ${l.editing.no}번 편집 중` : who}</div>${acts}</div>`;
+  const tag = l.type === 'dir' ? '<div class="tag">지문</div>' : l.type === 'nar' ? '<div class="tag" style="color:#8a6a1a">해설</div>' : `<select ${W.ro ? 'disabled' : ''}><option value="">인물 선택</option>${[...new Set([...liveChars().map(c => c.name), '해설자', l.speaker].filter(Boolean))].map(n => `<option ${n === l.speaker ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  return `<div class="ln ${l.type} ${other ? 'editing-other' : ''}" data-id="${l.id}"><div class="gr">≡</div>${tag}<textarea rows="1" placeholder="${l.type === 'dir' ? '(인물의 행동, 표정, 몸짓이나 장면의 변화)' : l.type === 'nar' ? '때, 곳, 무대 배경, 장면 설명' : '대사를 써요'}" ${W.ro ? 'readonly' : ''}>${esc(l.text || '')}</textarea><div class="who">${other ? `✏️ ${l.editing.no}${l.editing.no === '교사' ? '' : '번'} 편집 중` : who}</div>${acts}</div>`;
+}
+function autoGrow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function renderLines() {
+  const box = $('#lines'); if (!box) return; const ls = visLines();
+  if (!ls.length) { box.innerHTML = `<div class="small muted" style="padding:16px;text-align:center">아래 단추로 첫 줄을 추가해요. 먼저 등장인물을 추가하면 대사를 쓸 때 인물을 고를 수 있어요.</div>`; return; }
+  const existing = new Map($$('.ln', box).map(el => [el.dataset.id, el]));
+  if (existing.size === 0 || ![...existing.keys()].every(id => ls.find(l => l.id === id))) { // 처음이거나 지워진 줄이 있으면 다시 그리기 (편집 중인 칸은 보존)
+    const focused = document.activeElement?.closest?.('.ln'); const fid = focused?.dataset.id; const fval = focused ? $('textarea,input', focused)?.value : null; const sel = fid ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+    box.innerHTML = ls.map(lineRow).join(''); $$('.ln', box).forEach(bindLine); $$('textarea', box).forEach(autoGrow);
+    if (fid) { const el = $(`.ln[data-id="${fid}"] textarea, .ln[data-id="${fid}"] input`, box); if (el) { el.value = fval; el.focus(); try { el.setSelectionRange(...sel); } catch (e) { } } }
+    return;
+  }
+  // 줄별로 갱신 (내가 쓰고 있는 줄은 건드리지 않음)
+  let prev = null;
+  ls.forEach(l => {
+    let el = existing.get(l.id);
+    if (!el) { const t = document.createElement('div'); t.innerHTML = lineRow(l); el = t.firstElementChild; bindLine(el); }
+    else if (!el.contains(document.activeElement)) { const t = document.createElement('div'); t.innerHTML = lineRow(l); const nw = t.firstElementChild; if (nw.outerHTML !== el.outerHTML) { el.replaceWith(nw); bindLine(nw); el = nw; } }
+    if (prev ? prev.nextElementSibling !== el : box.firstElementChild !== el) { if (prev) prev.after(el); else box.prepend(el); }
+    const ta = $('textarea', el); if (ta) autoGrow(ta); prev = el;
+  });
+}
+function bindLine(el) {
+  if (W.ro) return; const id = el.dataset.id; const { c, g } = wPath(); const path = `${P.lines(c, g)}/${id}`;
+  const inp = $('textarea,input', el), sel = $('select', el); let startText = null, timer = null;
+  inp.onfocus = () => { const l = W.lines.find(x => x.id === id); startText = l?.text || ''; DB.set(path, { editing: { no: W.who, at: Date.now() } }).catch(() => { }); };
+  inp.oninput = () => { if (inp.tagName === 'TEXTAREA') autoGrow(inp); setWSave('ing', '저장 중…'); clearTimeout(timer); timer = setTimeout(() => DB.set(path, { text: inp.value, editedBy: W.who, updatedAt: Date.now(), editing: { no: W.who, at: Date.now() } }).then(() => setWSave('ok', '저장됨 ' + fmtTime(Date.now()).split(' ')[1])).catch(() => setWSave('', '저장 실패')), 500); };
+  inp.onblur = () => { clearTimeout(timer); const v = inp.value; DB.set(path, { text: v, editedBy: v !== startText ? W.who : (W.lines.find(x => x.id === id)?.editedBy || null), updatedAt: Date.now(), editing: null }).catch(() => { }); if (startText !== null && v !== startText) { W.undo.push({ kind: 'edit', id, before: startText }); logContrib('edit', { lineId: id, type: W.lines.find(x => x.id === id)?.type, before: startText.slice(0, 80), after: v.slice(0, 80) }); } };
+  if (sel) sel.onchange = () => { const before = W.lines.find(x => x.id === id)?.speaker || ''; DB.set(path, { speaker: sel.value, editedBy: W.who, updatedAt: Date.now() }); W.undo.push({ kind: 'speaker', id, before }); logContrib('speaker', { lineId: id, before, after: sel.value }); };
+  $$('[data-mv]', el).forEach(b => b.onclick = () => moveLine(id, +b.dataset.mv));
+  $$('[data-ins]', el).forEach(b => b.onclick = () => addLine(b.dataset.ins, id));
+  const d = $('[data-del]', el); if (d) d.onclick = async () => { const l = W.lines.find(x => x.id === id); if ((l.text || '').trim() && !await confirmBox('줄 삭제', '이 줄을 지울까요? (실행 취소로 되돌릴 수 있어요)', '삭제', 'coral')) return; DB.set(path, { deleted: true, deletedBy: W.who, updatedAt: Date.now() }); W.undo.push({ kind: 'delete', id }); logContrib('delete', { lineId: id, type: l.type, before: (l.speaker ? l.speaker + ': ' : '') + (l.text || '').slice(0, 80) }); };
+}
+function addLine(type, afterId = null) {
+  const ls = visLines(); const { c, g } = wPath(); let order;
+  if (afterId) { const i = ls.findIndex(l => l.id === afterId); const a = ls[i]?.order || 0, b = ls[i + 1]?.order; order = b != null ? (a + b) / 2 : a + 1000; } else order = (ls[ls.length - 1]?.order || 0) + 1000;
+  const id = 'l' + Date.now().toString(36) + rid(4);
+  const speaker = type === 'line' ? ($('#addWho')?.value || '') : '';
+  const data = { type, speaker, text: '', order, author: W.who, createdAt: Date.now(), updatedAt: Date.now() };
+  W.lines.push({ id, ...data }); renderLines();
+  DB.set(`${P.lines(c, g)}/${id}`, data, false).catch(() => toast('추가하지 못했어요', 'err'));
+  W.undo.push({ kind: 'add', id }); logContrib('add', { lineId: id, type, speaker });
+  setTimeout(() => { const el = $(`.ln[data-id="${id}"] textarea, .ln[data-id="${id}"] input`); if (el) el.focus(); }, 60);
+}
+function moveLine(id, d) {
+  const ls = visLines(), i = ls.findIndex(l => l.id === id), j = i + d; if (j < 0 || j >= ls.length) return; const { c, g } = wPath();
+  const a = ls[i], b = ls[j]; DB.batch([{ path: `${P.lines(c, g)}/${a.id}`, data: { order: b.order }, merge: true }, { path: `${P.lines(c, g)}/${b.id}`, data: { order: a.order }, merge: true }]);
+  W.undo.push({ kind: 'move', a: a.id, b: b.id, ao: a.order, bo: b.order }); logContrib('move', { lineId: id, dir: d < 0 ? '위로' : '아래로' });
+}
+function undoWork() {
+  const u = W.undo.pop(); if (!u) return toast('되돌릴 작업이 없어요'); const { c, g } = wPath(); const lp = id => `${P.lines(c, g)}/${id}`;
+  if (u.kind === 'add') DB.set(lp(u.id), { deleted: true, deletedBy: W.who });
+  if (u.kind === 'delete') DB.set(lp(u.id), { deleted: false });
+  if (u.kind === 'edit') DB.set(lp(u.id), { text: u.before, editedBy: W.who, updatedAt: Date.now() });
+  if (u.kind === 'speaker') DB.set(lp(u.id), { speaker: u.before });
+  if (u.kind === 'move') DB.batch([{ path: lp(u.a), data: { order: u.ao }, merge: true }, { path: lp(u.b), data: { order: u.bo }, merge: true }]);
+  logContrib('undo', { kind: u.kind }); toast('되돌렸어요', 'ok');
+}
+function renderRoles() {
+  const box = $('#pRoles'); if (!box) return; const mem = (W.group?.members || []).slice().sort((a, b) => a - b); const chars = liveChars().map(c => c.name);
+  box.innerHTML = mem.map(n => { const r = W.roles[n] || {}; return `<div style="border-bottom:1px dashed var(--line);padding:8px 0"><div class="row"><b>${n}번${n === W.who ? ' (나)' : ''}</b><select class="inp" data-rc="${n}" style="padding:6px;max-width:150px" ${W.ro ? 'disabled' : ''}><option value="">맡을 인물</option>${[...new Set([...chars, '해설자', r.character].filter(Boolean))].map(c => `<option ${c === r.character ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    <div class="row wrap" style="gap:4px;margin-top:6px">${ROLE_DUTIES.map(d => `<button class="btn xs ${(r.duties || []).includes(d) ? 'gold' : ''}" data-rd="${n}" data-d="${d}" ${W.ro ? 'disabled' : ''}>${d}</button>`).join('')}</div></div>`; }).join('') || '<span class="small muted">모둠원이 없어요</span>';
+  if (W.ro) return; const { c, g } = wPath();
+  $$('[data-rc]', box).forEach(s => s.onchange = () => { const n = s.dataset.rc; DB.set(`${P.roles(c, g)}/${n}`, { character: s.value, updatedBy: W.who, at: Date.now() }); logContrib('role', { target: n, after: '인물: ' + s.value }); });
+  $$('[data-rd]', box).forEach(b => b.onclick = () => { const n = b.dataset.rd, d = b.dataset.d, cur = W.roles[n]?.duties || []; const nx = cur.includes(d) ? cur.filter(x => x !== d) : [...cur, d]; DB.set(`${P.roles(c, g)}/${n}`, { duties: nx, updatedBy: W.who, at: Date.now() }); logContrib('role', { target: n, after: (cur.includes(d) ? '빼기: ' : '맡기: ') + d }); });
+}
+function renderTasks() {
+  const box = $('#pTasks'); if (!box) return; const mem = (W.group?.members || []).slice().sort((a, b) => a - b);
+  box.innerHTML = TASKS.map(([k, l]) => { const t = W.tasks[k] || {}; return `<div class="todo"><input type="checkbox" data-tk="${k}" ${t.done ? 'checked' : ''} ${W.ro ? 'disabled' : ''}><span class="grow">${l}</span><select data-to="${k}" style="border:1px solid var(--line2);border-radius:6px;padding:3px;font-size:12px" ${W.ro ? 'disabled' : ''}><option value="">담당</option>${mem.map(n => `<option value="${n}" ${t.owner === n ? 'selected' : ''}>${n}번</option>`).join('')}</select></div>`; }).join('');
+  if (W.ro) return; const { c, g } = wPath();
+  $$('[data-tk]', box).forEach(x => x.onchange = () => { DB.set(P.tasks(c, g), { items: { [x.dataset.tk]: { done: x.checked, by: W.who, at: Date.now() } } }); logContrib('task', { target: TASKS.find(t => t[0] === x.dataset.tk)[1], after: x.checked ? '완료' : '미완료' }); });
+  $$('[data-to]', box).forEach(x => x.onchange = () => { DB.set(P.tasks(c, g), { items: { [x.dataset.to]: { owner: x.value, by: W.who, at: Date.now() } } }); logContrib('task', { target: TASKS.find(t => t[0] === x.dataset.to)[1], after: '담당 ' + x.value + '번' }); });
+}
+const ACT_NAME = { add: '줄 추가', edit: '내용 수정', delete: '줄 삭제', move: '순서 이동', speaker: '인물 변경', meta: '정보 수정', role: '역할', task: '할 일', undo: '실행 취소', rnote: '리허설 메모', rcheck: '리허설 점검' };
+function renderHist() {
+  const box = $('#pHist'); if (!box) return;
+  box.innerHTML = W.contrib.slice(0, 60).map(h => `<div class="hist"><b>${h.no}${h.no === '교사' ? '' : '번'}</b> · ${ACT_NAME[h.action] || h.action} <span class="muted tiny">${fmtTime(h.at)}</span>${h.after || h.before || h.field ? `<div class="tiny muted">${esc(h.field ? h.field + ': ' : '')}${esc(h.after || h.before || '')}</div>` : ''}</div>`).join('') || '<span class="small muted">아직 기록이 없어요</span>';
+}
+
+/* ---------- 3차시 리허설 ---------- */
+function showRehearsal() {
+  S.view = 'rehearsal'; const g = myGroup(); if (!g) { toast('모둠이 정해지면 열려요'); return showHub(); }
+  W.gid = g.id; W.who = S.no; W.ro = false; W.group = g;
+  app().innerHTML = shell('rehearsal', `<h2>🎬 리허설 체크 — ${esc(g.name)}</h2><p class="muted">모둠원과 함께 점검하고, 고칠 점을 기록해요. 체크는 모둠 전체가 함께 봐요.</p>
+    <div class="grid2"><div class="card"><h3 style="margin-top:0">✔ 리허설 체크리스트</h3><div id="rChecks"></div></div>
+    <div class="card"><h3 style="margin-top:0">💬 의견 나누기 · 수정 사항</h3><textarea class="inp" id="rNote" rows="3" placeholder="예: 2장에서 동물들이 한목소리로 외치는 부분을 더 힘차게 하자."></textarea><div class="row mt"><select class="inp" id="rKind" style="max-width:160px"><option>의견</option><option>수정할 점</option><option>잘된 점</option></select><button class="btn pri" id="rAdd">기록하기</button></div><div id="rNotes" class="col mt"></div></div></div>
+    <div class="row mt"><button class="btn" id="toWork">✍️ 대본 고치러 가기</button></div>`);
+  bindNav(); $('#toWork').onclick = () => { go('work'); openWork(g.id); };
+  const c = S.classId;
+  S.unsub.push(DB.watchDoc(P.rehearsal(c, g.id), d => { const items = d?.checks || {}; $('#rChecks').innerHTML = REHEARSAL.map(([k, l]) => { const v = items[k] || {}; return `<div class="todo"><span class="grow">${l}</span><div class="row" style="gap:4px">${[['ok', '잘 됨'], ['fix', '더 연습'], ['', '아직']].map(([s, t]) => `<button class="btn xs ${(v.state || '') === s ? (s === 'ok' ? 'sage' : s === 'fix' ? 'gold' : 'navy') : ''}" data-rk="${k}" data-s="${s}">${t}</button>`).join('')}</div></div><div class="tiny muted" style="margin:-2px 0 6px 8px">${v.by ? `${v.by}번 · ${fmtTime(v.at)}` : ''}</div>`; }).join(''); $$('[data-rk]').forEach(b => b.onclick = () => { DB.set(P.rehearsal(c, g.id), { checks: { [b.dataset.rk]: { state: b.dataset.s, by: S.no, at: Date.now() } } }); logContrib('rcheck', { target: REHEARSAL.find(r => r[0] === b.dataset.rk)[1], after: b.textContent }); }); }));
+  S.unsub.push(DB.watchCol(P.rnotes(c, g.id), ns => { $('#rNotes').innerHTML = ns.sort((a, b) => b.at - a.at).map(n => `<div class="hist"><b>${n.no}번</b> <span class="chip ${n.kind === '수정할 점' ? 'gold' : n.kind === '잘된 점' ? 'sage' : 'navy'}" style="font-size:11px">${esc(n.kind)}</span> <span class="tiny muted">${fmtTime(n.at)}</span><div>${esc(n.text)}</div></div>`).join('') || '<span class="small muted">아직 기록이 없어요</span>'; }));
+  $('#rAdd').onclick = () => { const t = $('#rNote').value.trim(); if (!t) return; if (BAD_WORDS.some(w => t.includes(w))) return toast('친구를 존중하는 말로 바꿔 써 주세요', 'err'); DB.add(P.rnotes(c, g.id), { no: S.no, kind: $('#rKind').value, text: t, at: Date.now() }); logContrib('rnote', { after: t.slice(0, 80) }); $('#rNote').value = ''; };
+}
+
+/* ---------- 4차시 AUDIENCE NOTE ---------- */
+function showAudience() { S.view = 'audience'; renderAudience(); }
+function renderAudience() {
+  if (S.view !== 'audience') return; const mine = myGroup(); const perf = S.cls.performance || {}; const done = perf.done || {};
+  const order = (perf.order?.length ? perf.order : S.groups.map(g => g.id)).map(id => S.groups.find(g => g.id === id)).filter(Boolean);
+  const others = order.filter(g => g.id !== mine?.id);
+  const focusId = document.activeElement?.closest?.('.aud')?.dataset.gid;
+  if (focusId && $('.aud[data-gid="' + focusId + '"]')) { // 쓰는 중이면 카드 잠금 상태만 갱신
+    $$('.aud').forEach(card => { const id = card.dataset.gid; const open = perf.allOpen || done[id]; card.classList.toggle('locked', !open); }); return;
+  }
+  app().innerHTML = shell('audience', `<h2>🎟️ AUDIENCE NOTE. 관객의 시선으로 감상하기</h2>
+    <div class="warnbox">👏 공연이 끝나면 그 모둠의 감상 카드가 열려요. <b>장면, 말투와 몸짓, 느낌</b>을 구체적으로 쓰고, 친구를 응원하는 말로 써 주세요. 외모나 목소리를 놀리는 말은 쓸 수 없어요.<br>⭐ 가장 인상 깊었던 공연 하나를 골라 조금 더 자세히 써요.</div>
+    ${perf.current ? `<div class="card mt center" style="background:var(--navy);color:var(--gold2)">🎭 지금 공연 중: <b>${esc(S.groups.find(g => g.id === perf.current)?.name || '')}</b> — 집중해서 감상해요!</div>` : ''}
+    <div class="aud-grid mt">${others.map((g, i) => { const open = perf.allOpen || done[g.id]; const a = S.aud[g.id] || {}; return `<div class="aud ${open ? '' : 'locked'}" data-gid="${g.id}"><div class="top">${i + 1}. ${esc(g.name)} <span class="grow"></span><button class="btn xs ${a.best ? 'gold' : 'ghost'}" data-best="${g.id}" style="color:${a.best ? '' : 'var(--gold2)'}" ${open ? '' : 'disabled'}>⭐ ${a.best ? '가장 인상 깊음' : '최고 공연'}</button></div><div class="bd"><div class="small muted">공연 장면: ${esc(g.scene || '-')}</div>${open ? `${AUD_Q.map(([k, q]) => `<label class="lab mt" style="font-size:13.5px">${q}</label><textarea class="inp" data-aq="${k}" rows="2">${esc(a[k] || '')}</textarea>`).join('')}${a.best ? `<label class="lab mt" style="color:var(--wine)">⭐ 가장 인상 깊었던 까닭을 더 자세히 써 주세요</label><textarea class="inp" data-aq="detail" rows="3">${esc(a.detail || '')}</textarea>` : ''}<div class="row mt"><span class="savest" data-ast="${g.id}">${a.at ? '저장됨' : ''}</span></div>` : '<div class="center muted mt">🔒 공연이 끝나면 열려요</div>'}</div></div>`; }).join('') || '<div class="card muted">다른 모둠이 아직 없어요.</div>'}</div>`);
+  bindNav();
+  $$('.aud').forEach(card => { const gid = card.dataset.gid; const save = debounce(async () => { const d = { gid, at: Date.now() }; $$('[data-aq]', card).forEach(t => d[t.dataset.aq] = t.value); const bad = Object.values(d).some(v => typeof v === 'string' && BAD_WORDS.some(w => v.includes(w))); const st = $(`[data-ast="${gid}"]`); if (bad) { if (st) { st.className = 'savest'; st.textContent = '⚠ 친구를 존중하는 말로 바꿔 주세요'; } return; } S.aud[gid] = { ...(S.aud[gid] || {}), ...d }; try { await DB.set(`${P.audience(S.classId, S.no)}/${gid}`, d); if (st) { st.className = 'savest ok'; st.textContent = '저장됨 ' + fmtTime(Date.now()).split(' ')[1]; } updSummary(); } catch (e) { if (st) st.textContent = '저장 실패'; } }, 800); $$('[data-aq]', card).forEach(t => t.oninput = save); });
+  $$('[data-best]').forEach(b => b.onclick = async () => { const gid = b.dataset.best; const was = S.aud[gid]?.best; const ops = Object.keys(S.aud).filter(k => S.aud[k].best && k !== gid).map(k => { S.aud[k].best = false; return { path: `${P.audience(S.classId, S.no)}/${k}`, data: { best: false }, merge: true }; }); S.aud[gid] = { ...(S.aud[gid] || {}), best: !was }; ops.push({ path: `${P.audience(S.classId, S.no)}/${gid}`, data: { best: !was, gid }, merge: true }); await DB.batch(ops); updSummary({ bestGroup: !was ? gid : null }); document.activeElement?.blur?.(); renderAudience(); const d = $(`.aud[data-gid="${gid}"] [data-aq="detail"]`); if (d) d.focus(); });
+}
+
+/* ---------- 자기 성찰 ---------- */
+async function showSelf() {
+  S.view = 'self'; const r = S.selfRef; const g = myGroup(); let role = null; if (g) { try { role = await DB.get(`${P.roles(S.classId, g.id)}/${S.no}`); } catch (e) { } }
+  app().innerHTML = shell('self', `<div style="max-width:900px;margin:0 auto"><h2>🪞 나의 연극 돌아보기</h2><p class="muted">실제로 내가 한 일과 느낀 점을 솔직하게 써요.</p>
+    ${role ? `<div class="warnbox">📋 모둠에 기록된 나의 역할: <b>${esc(role.character || '-')}</b>${role.duties?.length ? ' · ' + role.duties.map(esc).join(', ') : ''}</div>` : ''}
+    ${SELF_Q.map(([k, q]) => `<div class="card mt"><label class="lab" style="font-size:16px">${q}</label><textarea class="inp" id="sq_${k}" rows="3">${esc(r[k] || (k === 'role' && role ? [role.character, ...(role.duties || [])].filter(Boolean).join(', ') : ''))}</textarea></div>`).join('')}
+    <div class="row mt"><span class="savest" id="sSt"></span><div class="grow"></div><button class="btn pri lg" id="sSubmit">${r.submitted ? '수정 내용 제출 ✓' : '제출하기 ✓'}</button></div></div>`);
+  bindNav();
+  const save = debounce(async () => { const d = { updatedAt: Date.now() }; SELF_Q.forEach(([k]) => d[k] = $('#sq_' + k).value); Object.assign(S.selfRef, d); try { await DB.set(P.selfRef(S.classId, S.no), d); const st = $('#sSt'); if (st) { st.className = 'savest ok'; st.textContent = '저장됨'; } } catch (e) { } }, 800);
+  $$('textarea[id^=sq_]').forEach(t => t.oninput = save);
+  $('#sSubmit').onclick = async () => { save.flush(); const miss = SELF_Q.filter(([k]) => !$('#sq_' + k).value.trim()); if (miss.length > 2) return toast('질문에 더 답해 주세요', 'err'); await DB.set(P.selfRef(S.classId, S.no), { submitted: true, submittedAt: Date.now() }); S.selfRef.submitted = true; updSummary(); toast('제출했어요. 멋진 공연이었어요! 👏', 'ok'); showHub(); };
+}
+
+/* ---------- 차시별 수업 운영 안내 (교사용) ---------- */
+const LESSON_GUIDE = [
+  { n: 1, title: '작품 감상과 극본 이해', ppt: '01_샬롯의거미줄_작품감상과극본이해.pptx', goal: '극본의 뜻과 구성 요소(해설·대사·지문)를 알고, 작품을 읽고 인상 깊은 부분과 까닭을 말한다.',
+    prep: ['학급 개설·학생 명단·모둠 배정 (모둠 관리)', '학급 코드 QR 띄우기 (전체 현황 → QR·주소)', '교과서 280~290쪽, 붙임 14', '동기유발 영상 (PPT 21쪽에 들어 있음)'], min: '80분 (2교시)',
+    flow: [['1교시 0~5분', '도입', '공연 티켓(학습 목표), 4차시 여정, "배우는 무엇을 보고 연기할까?"', 'PPT 1~4'],
+      ['1교시 5~17분', '극본 교실', '극본의 뜻 → 이야기와 극본 비교 → 해설·대사·지문 → 예시 극본 「헛간의 아침」 → 요소 찾기 → 이야기→극본 바꾸기 → 장', 'PPT 5~16'],
+      ['1교시 17~25분', '작품 만나기', '해설로 때·곳 확인, 앞이야기, 등장인물 → 동기유발 영상(1분 31초)과 예상하기', 'PPT 17~21 · 영상'],
+      ['1교시 25~40분', '함께 읽기', '교과서 280~287쪽 역할 낭독 (쪽마다 확인 질문, 지문은 몸짓으로)', 'PPT 22~29'],
+      ['2교시 0~15분', '문제 풀이', '288~290쪽: 내용 알기 3문항, 낱말 알기, 사건 순서, 생각 나누기, 인물 관계도 (문제 → 정답 확인)', 'PPT 30~43'],
+      ['2교시 15~37분', '감상·웹앱', '장면+까닭+느낌, 문장 틀 → 웹앱: 극본 교실·퀴즈 A·B·나의 장면 → 짝과 나누기', 'PPT 44~48 · 웹앱'],
+      ['2교시 37~40분', '정리', '커튼콜 확인 발문, 다음 차시 예고', 'PPT 49']],
+    teacher: ['전체 현황에서 퀴즈 A·B 완료, 인상 깊은 부분 제출 수를 확인', '"나의 장면"을 못 끝낸 학생은 과제로 (집에서도 접속 가능)'],
+    evidence: '평가 항목 1 — 퀴즈 A·B(보조), MY FAVORITE SCENE(장면·까닭·느낌)' },
+  { n: 2, title: '모둠별 극본 만들기', ppt: '02_모둠별극본만들기.pptx', goal: '공연할 장면을 고르고 해설·대사·지문이 드러나게 모둠 극본을 함께 쓴다.',
+    prep: ['모둠·모둠원 최종 확인 (모둠 관리)', '필요하면 "다른 모둠 대본 보기 허용" 끄기', '전자칠판에 교사 화면 → 모둠 → 대본·기록 보기'],
+    flow: [['0~5분', '도입', '지난 시간 복습(해설·대사·지문), 학습 목표', 'PPT 1~3'],
+      ['5~12분', '장면 고르기', '장면 후보 1·2·3·5장, 고르는 기준 → 모둠 결정', 'PPT 4~6'],
+      ['12~19분', '극본 다듬기', '줄이기·맞추기·해설자·지문 더하기, 해설·대사·지문 쓰기 방법', 'PPT 7~11'],
+      ['19~37분', '함께 쓰기', '역할 나누기 → OUR STAGE 사용법·약속 → 극본 쓰기 15분 → 점검', 'PPT 12~17 · 웹앱'],
+      ['37~40분', '정리', '모둠별 장면·제목·역할 소개, 다음 차시 예고', 'PPT 18']],
+    teacher: ['전체 현황 "모둠별 진행"에서 대본 줄 수·역할 배정·할 일 확인', '막힌 모둠은 모둠 → 공동 대본에서 피드백 남기기', '관찰 기록: 대본 작성 참여, 의견 듣기'],
+    evidence: '평가 항목 3 — 개인 작업 기록(쓴 줄·고친 줄), 역할 분담, 교사 관찰' },
+  { n: 3, title: '연극 연습과 무대 준비', ppt: '03_연극연습과무대준비.pptx', goal: '지문을 살려 상황에 어울리는 말투와 몸짓으로 연습하고, 리허설로 공연을 점검한다.',
+    prep: ['교실 뒤 공간 확보', '간단한 소품 재료(털실, 종이, 상자)'],
+    flow: [['0~4분', '도입', '학습 목표, 좋은 연극의 네 가지 비밀', 'PPT 1~3'],
+      ['4~12분', '표현 연습', '같은 대사 다른 말투, 지문 몸짓 맞히기, 무대 위치, 소품', 'PPT 4~8'],
+      ['12~37분', '리허설', '리허설 3단계·체크리스트·피드백 방법·역할별 할 일 → 모둠 리허설 18분', 'PPT 9~14 · 웹앱 리허설'],
+      ['37~40분', '정리', '마지막 점검, 준비 상태 "공연 준비 완료", 다음 차시 예고', 'PPT 15']],
+    teacher: ['전체 현황 "리허설" 칸에서 체크 진행 확인', '관찰 기록: 리허설 참여, 말투·몸짓, 역할 책임감 (학생별 평가 → 8 관찰 기록)'],
+    evidence: '평가 항목 3 — 리허설 체크·의견, 교사 관찰(말투·몸짓은 관찰 기록에만 근거)' },
+  { n: 4, title: '모둠별 연극 발표와 감상', ppt: '04_모둠별연극발표와감상.pptx', goal: '모둠 연극을 발표하고, 친구들의 공연에서 인상 깊은 장면과 느낌을 나누며 성찰한다.',
+    prep: ['공연 진행 탭에서 순서·모둠별 시간 정하기 (6모둠 기준 약 4분)', '교실 앞 무대·관객석 배치'],
+    flow: [['0~6분', '도입', '학습 목표, 공연 순서, 관객의 약속, AUDIENCE NOTE 쓰는 법, 감상 말하기', 'PPT 1~6'],
+      ['6~31분', '공연', '공연 시작 버튼 → 공연 → 박수 → 공연 끝 버튼(감상 카드 열림) → 감상 1분 → 다음 모둠', 'PPT 7~9 · 공연 진행'],
+      ['31~37분', '나누기·성찰', '가장 인상 깊은 공연 발표, 웹앱 자기 성찰', 'PPT 10~12 · 웹앱'],
+      ['37~40분', '마무리', '프로젝트 정리, 커튼콜', 'PPT 13~14']],
+    teacher: ['공연 진행 탭으로 감상 카드 열기 (학생이 다른 모둠 카드를 미리 쓸 수 없음)', '공연 중 관찰 기록(발표 태도·말투·몸짓) 메모', '수업 후: 관찰 기록 마무리 → AI 분석 → 교사 채점 → 종합의견'],
+    evidence: '평가 항목 2 — AUDIENCE NOTE·최고 공연 까닭 / 평가 항목 3 — 공연 관찰·자기 성찰' }
+];
+function tGuide() {
+  const L = LESSON_GUIDE[(T.gl || 1) - 1];
+  $('.t-main').innerHTML = `<div class="t-head"><h1>📘 차시별 수업 운영 안내</h1><div class="tabs" style="margin:0">${LESSON_GUIDE.map(g => `<button data-gl="${g.n}" class="${g.n === L.n ? 'on' : ''}">${g.n}차시</button>`).join('')}</div></div>
+    <div class="card"><div class="row"><span class="chip wine">${L.n}차시 · ${L.min || '40분'}</span><b style="font-size:21px" class="grow">${esc(L.title)}</b><span class="chip">${esc(L.ppt)}</span></div><div class="mt"><b>학습 목표</b> ${esc(L.goal)}</div>
+    <div class="grid2 mt"><div class="warnbox small"><b>수업 전 준비</b><br>${L.prep.map(esc).join('<br>')}</div><div class="warnbox small"><b>평가 근거</b><br>${esc(L.evidence)}</div></div>
+    <table class="tbl mt"><tr><th style="width:100px">시간</th><th style="width:120px">단계</th><th>활동</th><th style="width:190px">자료</th></tr>${L.flow.map(f => `<tr><td><b>${f[0]}</b></td><td>${f[1]}</td><td class="small">${esc(f[2])}</td><td class="small">${esc(f[3])}</td></tr>`).join('')}</table>
+    <h3>👩‍🏫 교사 화면에서 할 일</h3><ul>${L.teacher.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="small muted">자세한 발문과 시간 안내는 PPT의 발표자 노트에 있어요.</div></div>`;
+  $$('[data-gl]').forEach(b => b.onclick = () => { T.gl = +b.dataset.gl; tGuide(); });
+}
+
+/* =====================================================================
+   교사 화면
+   ===================================================================== */
+const T = { classes: [], cid: null, cls: null, roster: [], stus: {}, members: {}, groups: [], obs: {}, ai: {}, grades: {}, records: {}, comments: {}, tab: 'overview', cur: null, dtab: 'quiz', unsub: [] };
+function tClear() { T.unsub.forEach(f => { try { f(); } catch (e) { } }); T.unsub = []; clearWatch(); }
+async function teacherBoot() {
+  try { const uid = await DB.signIn(); const t = DB.mode === 'demo' ? lsGet('thr_demo_teacher') : await DB.get(P.teacher(uid)).catch(() => null); if (t) return teacherHome(); } catch (e) { }
+  showTeacherLogin();
+}
+function showTeacherLogin() {
+  history.replaceState(null, '', location.pathname + (DEMO ? '?demo&teacher' : '?teacher'));
+  app().innerHTML = `<div class="join-bg"><div class="card" style="width:min(420px,100%);padding:34px"><div class="small muted" style="letter-spacing:2px;font-weight:800">STORY TO STAGE</div><h1 style="margin:6px 0 4px;letter-spacing:2px">TEACHER ADMIN</h1><p class="muted small" style="margin-top:0">교사용 코드를 입력하세요.</p>
+    <input id="tCode" class="inp code-inp" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••">
+    <div class="keypad mt">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="ok" style="background:var(--wine);color:#fff;font-size:16px">확인</button></div>
+    <div id="tMsg" class="small mt" style="min-height:20px;color:#a33;font-weight:700"></div>${DEMO ? '<div class="warnbox small">데모 모드: 아무 4자리 숫자로 들어갈 수 있어요. 실제 모드에서는 Firebase 규칙이 코드를 확인해요.</div>' : ''}<button class="btn ghost sm muted mt" id="toStu">← 학생 화면으로</button></div></div>`;
+  const inp = $('#tCode'); $$('.keypad button').forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'del') inp.value = inp.value.slice(0, -1); else if (k === 'ok') tLogin(); else inp.value += k; });
+  inp.onkeydown = e => { if (e.key === 'Enter') tLogin(); }; inp.focus();
+  $('#toStu').onclick = () => { history.replaceState(null, '', location.pathname + (DEMO ? '?demo' : '')); showJoin(); };
+}
+async function tLogin() {
+  const code = $('#tCode').value.trim(), msg = $('#tMsg'); const lock = lsGet('thr_t_lock', { n: 0, until: 0 });
+  if (Date.now() < lock.until) { msg.textContent = `여러 번 틀려서 잠겼어요. ${Math.ceil((lock.until - Date.now()) / 60000)}분 뒤에 다시 시도하세요.`; return; }
+  if (!/^\d{4,8}$/.test(code)) { msg.textContent = '숫자 코드를 입력하세요.'; return; }
+  msg.textContent = '확인 중…';
+  try { const uid = await DB.signIn(); if (DB.mode === 'demo') lsSet('thr_demo_teacher', { at: Date.now() }); else await withTimeout(DB.set(P.teacher(uid), { code, at: Date.now() }, false), 10000); lsSet('thr_t_lock', { n: 0, until: 0 }); teacherHome(); }
+  catch (e) {
+    console.error('teacher login', e); const c = String(e?.code || e?.message || e);
+    let m;
+    if (/operation-not-allowed|admin-restricted/.test(c)) m = '익명 로그인이 꺼져 있어요. Firebase → Authentication → 로그인 방법 → "익명"을 사용 설정해 주세요.';
+    else if (/permission-denied|insufficient permissions/i.test(c)) { lock.n++; if (lock.n >= 5) { lock.until = Date.now() + 5 * 60000; lock.n = 0; } lsSet('thr_t_lock', lock); m = '권한이 거부됐어요. ① 코드가 맞는지 ② theater-ecaa5 프로젝트의 Firestore → 규칙에 이 웹앱용 규칙이 "게시"되었는지 확인해 주세요.'; }
+    else if (c === 'timeout' || /unavailable|network/.test(c)) m = '서버가 응답하지 않아요. ① 인터넷 연결 ② Firestore Database가 만들어졌는지(데이터베이스 만들기) 확인해 주세요.';
+    else if (/api-key|invalid-api|configuration/i.test(c)) m = 'Firebase 설정값이 맞지 않아요. 웹앱 파일 안 설정값을 확인해 주세요.';
+    else if (/not-found|does not exist|failed-precondition/i.test(c)) m = 'Firestore 데이터베이스가 아직 없어요. Firebase → Firestore Database → 데이터베이스 만들기를 해 주세요.';
+    else m = '로그인하지 못했어요.';
+    msg.innerHTML = esc(m) + `<div class="tiny muted" style="margin-top:4px">오류 코드: ${esc(c)}</div>`; $('#tCode').value = '';
+  }
+}
+function tShell(inner) {
+  const b = (id, l) => `<button data-tt="${id}" class="${T.tab === id ? 'on' : ''}">${l}</button>`;
+  return `<div class="t-shell"><div class="t-side"><div class="brand">🎭 TEACHER ADMIN<small>STORY TO STAGE · 국어 6단원</small></div><button data-tt="classes" class="${!T.cid ? 'on' : ''}">🏫 학급 목록</button>
+    ${T.cid ? `<div class="tiny" style="color:#9a92a6;padding:12px 12px 4px;font-weight:800">${esc(T.cls?.name || '')} · ${esc(T.cls?.code || '')}</div>${b('overview', '📊 전체 현황')}${b('groups', '👥 모둠 관리')}${b('perform', '🎬 공연 진행')}${b('roster', '📋 학생 명단')}${b('detail', '🧑‍🎓 학생별 평가')}${b('comments', '📝 학기말 종합의견')}${b('export', '⬇️ 내보내기')}${b('settings', '⚙️ 설정')}` : ''}<button data-tt="guideTop" class="${T.tab === 'guide' ? 'on' : ''}">📘 수업 운영 안내</button>
+    <div class="grow"></div><button id="tLogout">🚪 나가기</button><div class="tiny" style="color:#6f6880;padding:8px 12px">${DB.mode === 'demo' ? '데모 모드 (이 기기에만 저장)' : 'Firebase 연결됨'} · 시니나</div></div><div class="t-main">${inner}</div></div>`;
+}
+function bindTShell() {
+  $$('[data-tt]').forEach(b => b.onclick = () => { const t = b.dataset.tt; tClear(); if (t === 'classes') { T.cid = null; teacherHome(); } else if (t === 'guideTop') { T.tab = 'guide'; app().innerHTML = tShell('<p></p>'); bindTShell(); tGuide(); } else { T.tab = t; renderTab(); } });
+  $('#tLogout').onclick = () => { tClear(); if (DB.mode === 'demo') localStorage.removeItem('thr_demo_teacher'); history.replaceState(null, '', location.pathname + (DEMO ? '?demo' : '')); showJoin(); };
+}
+async function teacherHome() {
+  history.replaceState(null, '', location.pathname + (DEMO ? '?demo&teacher' : '?teacher'));
+  app().innerHTML = tShell('<p class="muted">학급을 불러오는 중…</p>'); bindTShell();
+  try { T.classes = (await DB.list('classes')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); } catch (e) { console.error(e); showTeacherLogin(); const mm = $('#tMsg'); if (mm) mm.innerHTML = `학급 목록을 불러오지 못했어요. Firestore 규칙이 게시되었는지 확인해 주세요.<div class="tiny muted">오류 코드: ${esc(DB.errCode(e))}</div>`; return; }
+  $('.t-main').innerHTML = `<div class="t-head"><h1>🏫 학급 목록</h1><button class="btn pri" id="newCls">＋ 새 학급 개설</button></div>
+    ${T.classes.length ? `<div class="aud-grid">${T.classes.map(c => `<div class="card"><div class="row"><b style="font-size:19px" class="grow">${esc(c.name)}</b><span class="chip ${c.joinOpen === false ? 'gray' : 'sage'}">${c.joinOpen === false ? '입장 닫힘' : '입장 열림'}</span></div><div class="muted small mt">${c.grade}학년 ${c.semester}학기 · 학생 ${c.studentCount || 0}명</div><div class="serif" style="font-size:38px;font-weight:700;letter-spacing:6px;margin:10px 0">${esc(c.code)}</div><div class="row"><button class="btn sm" data-copy="${c.code}">코드 복사</button><button class="btn sm" data-qr="${c.code}">QR</button><div class="grow"></div><button class="btn sm pri" data-open="${c.id}">학급 관리 →</button></div></div>`).join('')}</div>` : '<div class="card center"><p class="muted">아직 개설한 학급이 없어요.</p><button class="btn pri" id="newCls2">＋ 첫 학급 개설하기</button></div>'}`;
+  $('#newCls').onclick = createClassForm; const n2 = $('#newCls2'); if (n2) n2.onclick = createClassForm;
+  $$('[data-copy]').forEach(b => b.onclick = () => copyText(b.dataset.copy)); $$('[data-qr]').forEach(b => b.onclick = () => showQR(b.dataset.qr)); $$('[data-open]').forEach(b => b.onclick = () => openClass(b.dataset.open));
+}
+const studentURL = code => location.origin + location.pathname + '?' + (DEMO ? 'demo&' : '') + 'code=' + code;
+async function showQR(code) {
+  await modal({ title: `학급 코드 ${code}`, body: `<div class="center"><div id="qrBox" style="display:inline-block;padding:14px;background:#fff"></div><div class="serif" style="font-size:48px;font-weight:700;letter-spacing:8px">${code}</div><div class="small muted" style="word-break:break-all">${esc(studentURL(code))}</div></div>`, actions: [{ label: '주소 복사', value: 'c' }, { label: '닫기', cls: 'pri', value: null }],
+    onOpen: async bg => { try { await loadScript(LIBS.qr); new QRCode($('#qrBox', bg), { text: studentURL(code), width: 220, height: 220 }); } catch (e) { $('#qrBox', bg).innerHTML = '<span class="muted small">QR 도구를 불러오지 못했어요</span>'; } } }).then(v => { if (v === 'c') copyText(studentURL(code)); });
+}
+function parseNumbers(s) { const out = new Set(); s.split(/[,\s]+/).filter(Boolean).forEach(t => { const m = t.match(/^(\d+)\s*[-~]\s*(\d+)$/); if (m) { for (let i = +m[1]; i <= +m[2] && i - +m[1] < 200; i++) out.add(String(i)); } else if (/^\d+$/.test(t)) out.add(String(parseInt(t, 10))); }); return [...out].sort((a, b) => a - b); }
+function parseCSV(text) { text = text.replace(/^\ufeff/, ''); const out = []; text.split(/\r?\n/).map(l => l.split(/[,\t]/).map(x => x.trim().replace(/^"|"$/g, ''))).filter(r => r.some(Boolean)).forEach(r => { const no = r.find(x => /^\d+$/.test(x)); if (!no) return; out.push({ no: String(parseInt(no, 10)), name: r.find(x => x && !/^\d+$/.test(x)) || '' }); }); return out; }
+function createClassForm() {
+  const roster = new Map(); T.cid = null;
+  app().innerHTML = tShell(`<div class="t-head"><h1>＋ 새 학급 개설</h1></div><div class="row" style="align-items:flex-start;gap:20px;flex-wrap:wrap"><div class="card" style="flex:1;min-width:320px"><label class="lab">학급 이름</label><input class="inp" id="cName" placeholder="예: 5학년 3반"><div class="row mt"><div class="grow"><label class="lab">학년</label><input class="inp" id="cGrade" type="number" value="5"></div><div class="grow"><label class="lab">학기</label><input class="inp" id="cSem" type="number" value="2"></div></div><label class="lab mt">모둠 수 (나중에 바꿀 수 있어요)</label><input class="inp" id="cGroups" type="number" value="6" min="0" max="12"><div class="warnbox small mt">평가 요소: ${RUBRIC.title}<br>${RUBRIC.standards.join('<br>')}</div></div>
+    <div class="card" style="flex:1.2;min-width:340px"><b>학생 명단</b> <span class="small muted">(이름은 선택)</span><div class="row mt"><input class="inp" id="rNums" placeholder="예: 1-14, 31-40"><button class="btn" id="rAdd">추가</button></div><div class="row mt"><label class="btn sm"><input type="file" id="rCsv" accept=".csv,.txt" class="hidden">📄 CSV로 일괄 등록</label><span class="tiny muted">형식: 번호,이름</span></div><div id="rList" class="mt" style="max-height:420px;overflow:auto"></div></div></div>
+    <div class="row mt"><button class="btn" id="cCancel">취소</button><div class="grow"></div><button class="btn pri lg" id="cCreate">학급 개설하고 코드 만들기</button></div>`); bindTShell();
+  const draw = () => { const arr = [...roster.values()].sort((a, b) => a.no - b.no); $('#rList').innerHTML = arr.length ? `<table class="tbl"><tr><th>번호</th><th>이름 (선택)</th><th></th></tr>${arr.map(r => `<tr><td><b>${r.no}</b></td><td><input class="inp" data-nm="${r.no}" value="${esc(r.name)}" style="padding:6px 10px"></td><td><button class="btn xs" data-rm="${r.no}">삭제</button></td></tr>`).join('')}</table><div class="small muted mt">${arr.length}명</div>` : '<p class="muted small">번호를 추가하세요.</p>'; $$('[data-nm]').forEach(i => i.oninput = () => roster.get(i.dataset.nm).name = i.value); $$('[data-rm]').forEach(b => b.onclick = () => { roster.delete(b.dataset.rm); draw(); }); };
+  draw(); $('#rAdd').onclick = () => { parseNumbers($('#rNums').value).forEach(n => { if (!roster.has(n)) roster.set(n, { no: n, name: '' }); }); $('#rNums').value = ''; draw(); };
+  $('#rCsv').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { parseCSV(rd.result).forEach(r => roster.set(r.no, r)); draw(); }; rd.readAsText(f, 'utf-8'); };
+  $('#cCancel').onclick = teacherHome;
+  $('#cCreate').onclick = async () => {
+    const name = $('#cName').value.trim(); if (!name) return toast('학급 이름을 입력하세요', 'err'); if (!roster.size) return toast('학생 번호를 추가하세요', 'err');
+    $('#cCreate').disabled = true;
+    try {
+      const classId = 'c_' + rid(10); let code = null;
+      for (let i = 0; i < 25 && !code; i++) { const c = String(Math.floor(Math.random() * 100000)).padStart(5, '0'); try { await DB.createUnique(P.code(c), { classId, className: name, joinOpen: true, createdAt: Date.now() }); code = c; } catch (e) { if (e.message !== 'exists') throw e; } }
+      if (!code) throw new Error('코드 생성 실패');
+      const ng = clamp(+$('#cGroups').value || 0, 0, 12);
+      const cls = { name, grade: +$('#cGrade').value || 5, semester: +$('#cSem').value || 2, code, createdAt: Date.now(), joinOpen: true, viewOthers: false, studentCount: roster.size, performance: { order: [], done: {}, current: null, allOpen: false, minutes: 4 }, ownerUid: DB.uid() };
+      const ops = [{ path: P.cls(classId), data: cls }, ...[...roster.values()].map(r => ({ path: `${P.roster(classId)}/${r.no}`, data: { no: r.no, name: r.name || '' } })), ...Array.from({ length: ng }, (_, i) => ({ path: `${P.groups(classId)}/g${i + 1}`, data: { name: `${i + 1}모둠`, order: i + 1, members: [], scene: '' } }))];
+      for (let i = 0; i < ops.length; i += 400) await DB.batch(ops.slice(i, i + 400));
+      toast(`학급 코드 ${code} 를 만들었어요`, 'ok'); openClass(classId);
+    } catch (e) { console.error(e); toast('학급을 만들지 못했어요: ' + DB.errCode(e), 'err'); $('#cCreate').disabled = false; }
+  };
+}
+async function openClass(cid) { T.cid = cid; T.tab = 'overview'; T.cur = null; await loadClass(); renderTab(); }
+async function loadClass() {
+  const c = T.cid; const [cls, roster, stus, mem, groups, obs, ai, gr, rec, com] = await Promise.all([DB.get(P.cls(c)), DB.list(P.roster(c)), DB.list(P.stus(c)), DB.list(P.members(c)), DB.list(P.groups(c)), DB.list(P.obs(c)), DB.list(P.ai(c)), DB.list(P.grades(c)), DB.list(P.records(c)), DB.list(P.comments(c))].map(p => p.catch(e => { console.warn(e); return []; })));
+  const idx = a => Object.fromEntries((a || []).map(x => [x.id, x]));
+  T.cls = { id: c, ...cls }; T.roster = (roster || []).sort(byNo); T.stus = idx(stus); T.members = idx(mem); T.groups = (groups || []).sort((a, b) => (a.order || 0) - (b.order || 0)); T.obs = idx(obs); T.ai = idx(ai); T.grades = idx(gr); T.records = idx(rec); T.comments = idx(com);
+}
+const sName = no => T.roster.find(r => r.id === no)?.name || '';
+const sLabel = no => `${no}번${sName(no) ? ' ' + sName(no) : ''}`;
+const groupOf = no => T.groups.find(g => (g.members || []).includes(no));
+async function renderTab() { tClear(); app().innerHTML = tShell('<p class="muted">불러오는 중…</p>'); bindTShell(); if (['overview', 'detail', 'comments', 'export'].includes(T.tab)) { try { await loadClass(); } catch (e) { } app().innerHTML = tShell('<p class="muted">불러오는 중…</p>'); bindTShell(); } ({ overview: tOverview, groups: tGroups, perform: tPerform, roster: tRoster, detail: tDetail, comments: tComments, export: tExport, settings: tSettings, guide: tGuide })[T.tab](); }
+
+/* ---------- 모둠별 진행 정보 ---------- */
+async function groupStats(g) {
+  const c = T.cid; const [lines, roles, tasks, reh, contrib, meta] = await Promise.all([DB.list(P.lines(c, g.id)), DB.list(P.roles(c, g.id)), DB.get(P.tasks(c, g.id)), DB.get(P.rehearsal(c, g.id)), DB.list(P.contrib(c, g.id)), DB.get(P.script(c, g.id))].map(p => p.catch(() => null)));
+  const ls = (lines || []).filter(l => !l.deleted); const tk = tasks?.items || {}; const rc = reh?.checks || {};
+  return { lines: ls.length, dialog: ls.filter(l => l.type === 'line').length, dirs: ls.filter(l => l.type === 'dir').length, roleSet: (roles || []).filter(r => r.character || r.duties?.length).length, tasksDone: TASKS.filter(([k]) => tk[k]?.done).length, rehOk: REHEARSAL.filter(([k]) => rc[k]?.state === 'ok').length, contrib: contrib || [], roles: roles || [], meta: meta || {}, status: meta?.status || '-' };
+}
+
+/* ---------- 전체 현황 ---------- */
+async function tOverview() {
+  const nos = T.roster.map(r => r.id); const st = no => T.stus[no] || {};
+  const cnt = f => nos.filter(f).length;
+  const perf = T.cls.performance || {}; const done = perf.done || {};
+  const gstats = await Promise.all(T.groups.map(groupStats));
+  const contribBy = {}; gstats.forEach(s => s.contrib.forEach(h => { contribBy[h.no] = (contribBy[h.no] || 0) + 1; }));
+  const graded = nos.filter(no => T.grades[no]?.final);
+  const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  const others = no => T.groups.filter(g => g.id !== groupOf(no)?.id && (perf.allOpen || done[g.id])).length;
+  $('.t-main').innerHTML = `<div class="t-head"><h1>📊 ${esc(T.cls.name)} 전체 현황</h1><span class="chip">코드 ${esc(T.cls.code)}</span><button class="btn sm" id="ovQR">QR·주소</button><button class="btn sm" id="ovRef">🔄 새로고침</button><button class="btn sm pri" id="ovAI">🤖 AI 분석 일괄 실행</button></div>
+    <div class="stats">${stat(nos.length, '전체 학생')}${stat(cnt(n => st(n).quizA && st(n).quizB), '퀴즈 A·B 완료')}${stat(cnt(n => st(n).favDone), '인상 깊은 부분 작성')}${stat(`${Object.keys(done).length}/${T.groups.length}`, '공연 완료 모둠')}${stat(cnt(n => (st(n).audienceCount || 0) > 0), '감상 기록 제출')}</div>
+    <div class="stats">${stat(cnt(n => st(n).selfDone), '자기 성찰 제출')}${stat(cnt(n => Object.values(T.obs[n]?.items || {}).some(v => v)), '관찰 기록 입력')}${stat(cnt(n => T.ai[n]?.status === 'done'), 'AI 분석 완료')}${stat(graded.length, '교사 평가 완료')}${stat(cnt(n => T.comments[n]?.confirmed), '종합의견 확정')}</div>
+    <h3>👥 모둠별 진행</h3><table class="tbl"><tr><th>모둠</th><th>모둠원</th><th>장면</th><th>대본 (대사/지문)</th><th>역할 배정</th><th>할 일</th><th>리허설</th><th>준비 상태</th><th>공연</th></tr>${T.groups.map((g, i) => { const s = gstats[i]; return `<tr class="click" data-g="${g.id}"><td><b>${esc(g.name)}</b></td><td class="small">${(g.members || []).join(', ')}</td><td class="small">${esc(g.scene || '-')}</td><td>${s.lines}줄 (${s.dialog}/${s.dirs})</td><td>${s.roleSet}/${(g.members || []).length}</td><td>${s.tasksDone}/${TASKS.length}</td><td>${s.rehOk}/${REHEARSAL.length}</td><td class="small">${esc(s.status)}</td><td>${done[g.id] ? '<span class="chip sage">완료</span>' : perf.current === g.id ? '<span class="chip wine">공연 중</span>' : '-'}</td></tr>`; }).join('')}</table>
+    <h3 class="mt2">🧑‍🎓 학생별</h3><table class="tbl"><tr><th>번호</th><th>이름</th><th>모둠</th><th>퀴즈 A</th><th>퀴즈 B</th><th>인상 깊은 부분</th><th>대본 기여</th><th>감상</th><th>성찰</th><th>관찰</th><th>AI</th><th>최종</th></tr>
+    ${nos.map(no => { const s = st(no), g = groupOf(no), a = T.ai[no], gr = T.grades[no]; return `<tr class="click" data-stu="${no}"><td><b>${no}</b></td><td>${esc(sName(no)) || '-'}</td><td class="small">${esc(g?.name || '-')}</td><td>${s.quizA || '-'}</td><td>${s.quizB || '-'}</td><td>${s.favDone ? '<span class="dot g"></span>제출' : '-'}</td><td>${contribBy[no] || 0}회</td><td>${s.audienceCount || 0}/${others(no)}</td><td>${s.selfDone ? '<span class="dot g"></span>' : '-'}</td><td>${Object.values(T.obs[no]?.items || {}).some(v => v) ? '✓' : '-'}</td><td>${a ? (a.status === 'done' ? `${a.result.total}점` : '<span class="dot r"></span>오류') : '-'}</td><td>${gr?.final ? `<span class="lvl ${gr.level}">${gr.level}</span> ${gr.total}점` : '-'}</td></tr>`; }).join('')}</table>`;
+  $$('[data-stu]').forEach(r => r.onclick = () => { T.cur = r.dataset.stu; T.tab = 'detail'; T.dtab = 'quiz'; renderTab(); });
+  $$('[data-g]').forEach(r => r.onclick = () => openGroupView(r.dataset.g));
+  $('#ovRef').onclick = () => renderTab(); $('#ovQR').onclick = () => showQR(T.cls.code); $('#ovAI').onclick = batchAI;
+}
+
+/* ---------- 모둠 관리 ---------- */
+function tGroups() {
+  const assigned = new Map(); T.groups.forEach(g => (g.members || []).forEach(n => assigned.set(n, g.id)));
+  $('.t-main').innerHTML = `<div class="t-head"><h1>👥 모둠 관리</h1><button class="btn" id="gAdd">＋ 모둠 추가</button><label class="row small" style="gap:6px"><input type="checkbox" id="gView" ${T.cls.viewOthers ? 'checked' : ''} style="width:20px;height:20px">학생이 다른 모둠 대본 보기 허용 (읽기 전용)</label></div>
+    <div class="warnbox small" style="margin-bottom:12px">모둠 카드의 번호를 눌러 모둠원을 넣거나 빼요. 한 학생은 한 모둠에만 들어갈 수 있어요. 모둠 이름을 누르면 대본·기여 기록을 볼 수 있어요.</div>
+    <div class="aud-grid">${T.groups.map(g => `<div class="gcard"><div class="row"><input class="inp" data-gn="${g.id}" value="${esc(g.name)}" style="font-weight:800;max-width:160px"><div class="grow"></div><button class="btn xs" data-gv="${g.id}">대본·기록 보기</button><button class="btn xs coral" data-gd="${g.id}">삭제</button></div>
+      <label class="lab mt small">공연할 장면</label><input class="inp" data-gs="${g.id}" value="${esc(g.scene || '')}" placeholder="학생이 작업실에서 정하면 자동 표시">
+      <label class="lab mt small">모둠원 (${(g.members || []).length}명)</label><div class="mem">${T.roster.map(r => { const on = (g.members || []).includes(r.id); const other = !on && assigned.has(r.id); return `<button class="numchip ${on ? 'on' : ''} ${other ? 'taken' : ''}" data-gm="${g.id}" data-n="${r.id}" title="${esc(r.name || '')}">${r.id}</button>`; }).join('')}</div></div>`).join('')}</div>`;
+  const save = debounce((id, d) => DB.set(P.group(T.cid, id), d).catch(() => toast('저장 실패', 'err')), 600);
+  $$('[data-gn]').forEach(i => i.oninput = () => { T.groups.find(g => g.id === i.dataset.gn).name = i.value; save(i.dataset.gn, { name: i.value }); });
+  $$('[data-gs]').forEach(i => i.oninput = () => { T.groups.find(g => g.id === i.dataset.gs).scene = i.value; save(i.dataset.gs, { scene: i.value }); });
+  $$('[data-gm]').forEach(b => b.onclick = async () => { const g = T.groups.find(x => x.id === b.dataset.gm), n = b.dataset.n; const on = (g.members || []).includes(n); const ops = []; if (!on) T.groups.forEach(o => { if (o.id !== g.id && (o.members || []).includes(n)) { o.members = o.members.filter(x => x !== n); ops.push({ path: P.group(T.cid, o.id), data: { members: o.members }, merge: true }); } }); g.members = on ? g.members.filter(x => x !== n) : [...(g.members || []), n].sort((a, b) => a - b); ops.push({ path: P.group(T.cid, g.id), data: { members: g.members }, merge: true }); await DB.batch(ops); tGroups(); });
+  $$('[data-gv]').forEach(b => b.onclick = () => openGroupView(b.dataset.gv));
+  $$('[data-gd]').forEach(b => b.onclick = async () => { if (!await confirmBox('모둠 삭제', '이 모둠을 삭제할까요? (작성한 대본 기록은 데이터베이스에 남아요)', '삭제', 'coral')) return; await DB.del(P.group(T.cid, b.dataset.gd)); T.groups = T.groups.filter(g => g.id !== b.dataset.gd); tGroups(); });
+  $('#gAdd').onclick = async () => { const n = T.groups.length + 1; let id = 'g' + n; while (T.groups.find(g => g.id === id)) id = 'g' + rid(4); const d = { name: `${n}모둠`, order: n, members: [], scene: '' }; await DB.set(P.group(T.cid, id), d, false); T.groups.push({ id, ...d }); tGroups(); };
+  $('#gView').onchange = async e => { await DB.set(P.cls(T.cid), { viewOthers: e.target.checked }); T.cls.viewOthers = e.target.checked; toast('저장했어요', 'ok'); };
+}
+async function openGroupView(gid) {
+  tClear(); const g = T.groups.find(x => x.id === gid); const s = await groupStats(g); const [notes, reh] = await Promise.all([DB.list(P.rnotes(T.cid, gid)).catch(() => []), DB.get(P.rehearsal(T.cid, gid)).catch(() => null)]);
+  const byNo = {}; s.contrib.forEach(h => { (byNo[h.no] = byNo[h.no] || []).push(h); });
+  app().innerHTML = tShell(`<div class="t-head"><button class="btn sm" id="gvBack">← 모둠 관리</button><h1>🎭 ${esc(g.name)}</h1><span class="chip">${esc(g.scene || '장면 미정')}</span></div>
+    <div class="tabs"><button class="on" data-gt="script">공동 대본 (교사 편집)</button><button data-gt="contrib">학생별 기여·수정 내역</button><button data-gt="reh">리허설 기록</button></div>
+    <div id="gvBody"></div>`); bindTShell();
+  const body = $('#gvBody');
+  const showScript = () => { body.innerHTML = `<div class="card flat" style="margin-bottom:12px"><label class="lab">👩‍🏫 모둠에 남길 피드백 (학생 작업실에 표시돼요)</label><textarea class="inp" id="tFb" rows="2">${esc(s.meta.teacherNote || '')}</textarea><button class="btn sm mt" id="tFbSave">피드백 저장</button></div><div id="wkHost"></div>`; $('#tFbSave').onclick = async () => { await DB.set(P.script(T.cid, gid), { teacherNote: $('#tFb').value }); toast('피드백을 남겼어요', 'ok'); }; W.tab = 'script'; openWork(gid, false, '교사'); T.unsub.push(...S.unsub); S.unsub = []; };
+  const showContrib = () => { body.innerHTML = `<div class="aud-grid">${(g.members || []).map(n => { const hs = byNo[n] || []; const k = a => hs.filter(h => h.action === a).length; const role = s.roles.find(r => r.id === n); return `<div class="card flat"><div class="row"><b style="font-size:18px">${esc(sLabel(n))}</b><div class="grow"></div><span class="chip">${hs.length}회</span></div><div class="small mt">역할: <b>${esc(role?.character || '-')}</b> ${role?.duties?.length ? '· ' + role.duties.map(esc).join(', ') : ''}</div><div class="small muted mt">줄 추가 ${k('add')} · 수정 ${k('edit')} · 삭제 ${k('delete')} · 이동 ${k('move')} · 역할/할 일 ${k('role') + k('task')} · 리허설 ${k('rcheck') + k('rnote')}</div><div class="mt" style="max-height:220px;overflow:auto">${hs.slice(0, 40).map(h => `<div class="hist">${ACT_NAME[h.action] || h.action} <span class="tiny muted">${fmtTime(h.at)}</span>${h.after || h.before ? `<div class="tiny">${esc(h.before ? '이전: ' + h.before + ' → ' : '')}${esc(h.after || '')}</div>` : ''}</div>`).join('') || '<span class="small muted">기록 없음</span>'}</div></div>`; }).join('')}</div>`; };
+  const showReh = () => { const rc = reh?.checks || {}; body.innerHTML = `<div class="grid2"><div class="card flat"><b>✔ 체크리스트</b>${REHEARSAL.map(([k, l]) => `<div class="todo"><span class="grow">${l}</span><span class="chip ${rc[k]?.state === 'ok' ? 'sage' : rc[k]?.state === 'fix' ? 'gold' : 'gray'}">${rc[k]?.state === 'ok' ? '잘 됨' : rc[k]?.state === 'fix' ? '더 연습' : '아직'}</span><span class="tiny muted">${rc[k]?.by ? rc[k].by + '번' : ''}</span></div>`).join('')}</div><div class="card flat"><b>💬 의견·수정 사항</b>${notes.sort((a, b) => b.at - a.at).map(n => `<div class="hist"><b>${n.no}번</b> ${esc(n.kind)} <span class="tiny muted">${fmtTime(n.at)}</span><div>${esc(n.text)}</div></div>`).join('') || '<p class="small muted">없음</p>'}</div></div>`; };
+  $$('[data-gt]').forEach(b => b.onclick = () => { $$('[data-gt]').forEach(x => x.classList.toggle('on', x === b)); tClear(); ({ script: showScript, contrib: showContrib, reh: showReh })[b.dataset.gt](); });
+  $('#gvBack').onclick = () => { tClear(); T.tab = 'groups'; renderTab(); };
+  showScript();
+}
+
+/* ---------- 공연 진행 ---------- */
+function tPerform() {
+  const perf = T.cls.performance = T.cls.performance || { order: [], done: {}, current: null, allOpen: false, minutes: 4 };
+  const order = (perf.order?.length ? perf.order.filter(id => T.groups.find(g => g.id === id)) : []); T.groups.forEach(g => { if (!order.includes(g.id)) order.push(g.id); }); perf.order = order;
+  const savePerf = async patch => { Object.assign(perf, patch); await DB.set(P.cls(T.cid), { performance: patch }); };
+  const suggest = T.groups.length ? Math.max(2, Math.floor((40 - 10) / T.groups.length)) : 4;
+  $('.t-main').innerHTML = `<div class="t-head"><h1>🎬 공연 진행 (4차시)</h1><label class="row small" style="gap:6px"><input type="checkbox" id="pAll" ${perf.allOpen ? 'checked' : ''} style="width:20px;height:20px">모든 감상 카드 한꺼번에 열기</label></div>
+    <div class="card flat" style="margin-bottom:14px"><div class="row wrap"><b>모둠별 공연 시간</b><input class="inp" id="pMin" type="number" min="1" max="10" value="${perf.minutes || suggest}" style="width:90px">분 <span class="small muted">· 모둠 ${T.groups.length}개 기준 권장 ${suggest}분 (40분 중 준비·감상 10분 제외, 기본 3~5분)</span><div class="grow"></div><div class="serif" id="pTimer" style="font-size:34px;font-weight:700;color:var(--wine)">--:--</div></div></div>
+    <div class="col" id="pList">${order.map((id, i) => { const g = T.groups.find(x => x.id === id); return `<div class="card flat row" style="padding:14px"><span class="numchip on">${i + 1}</span><div class="grow"><b style="font-size:18px">${esc(g.name)}</b> <span class="small muted">${esc(g.scene || '')} · ${(g.members || []).join(', ')}</span></div><button class="btn xs" data-up="${i}">▲</button><button class="btn xs" data-dn="${i}">▼</button>${perf.current === id ? `<button class="btn pri" data-end="${id}">⏹ 공연 끝 (감상 카드 열기)</button>` : perf.done?.[id] ? `<span class="chip sage">공연 완료</span><button class="btn xs" data-undo="${id}">되돌리기</button>` : `<button class="btn gold" data-start="${id}">▶ 공연 시작</button>`}</div>`; }).join('')}</div>`;
+  $('#pAll').onchange = e => savePerf({ allOpen: e.target.checked });
+  $('#pMin').onchange = e => savePerf({ minutes: +e.target.value || suggest });
+  $$('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; if (!i) return; [order[i - 1], order[i]] = [order[i], order[i - 1]]; savePerf({ order }).then(tPerform); });
+  $$('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; if (i >= order.length - 1) return; [order[i + 1], order[i]] = [order[i], order[i + 1]]; savePerf({ order }).then(tPerform); });
+  $$('[data-start]').forEach(b => b.onclick = () => savePerf({ current: b.dataset.start, startedAt: Date.now() }).then(tPerform));
+  $$('[data-end]').forEach(b => b.onclick = () => savePerf({ current: null, done: { ...(perf.done || {}), [b.dataset.end]: Date.now() } }).then(tPerform));
+  $$('[data-undo]').forEach(b => b.onclick = () => { const d = { ...(perf.done || {}) }; delete d[b.dataset.undo]; perf.done = d; DB.set(P.cls(T.cid), { performance: { ...perf, done: d } }, true).then(() => DB.get(P.cls(T.cid))).then(c => { T.cls = { id: T.cid, ...c }; tPerform(); }); });
+  if (perf.current && perf.startedAt) { const tick = () => { const el = $('#pTimer'); if (!el) return clearInterval(iv); const left = (perf.minutes || suggest) * 60 - Math.floor((Date.now() - perf.startedAt) / 1000); el.textContent = `${left < 0 ? '-' : ''}${String(Math.floor(Math.abs(left) / 60)).padStart(2, '0')}:${String(Math.abs(left) % 60).padStart(2, '0')}`; el.style.color = left < 0 ? '#a33' : 'var(--wine)'; }; const iv = setInterval(tick, 1000); tick(); T.unsub.push(() => clearInterval(iv)); }
+}
+
+/* ---------- 학생 명단 ---------- */
+function tRoster() {
+  $('.t-main').innerHTML = `<div class="t-head"><h1>📋 학생 명단</h1><input class="inp" id="rsNums" placeholder="번호 추가 예: 15" style="max-width:200px"><button class="btn" id="rsAdd">추가</button></div>
+    <table class="tbl"><tr><th>번호</th><th>이름</th><th>모둠</th><th>패드 등록</th><th>관리</th></tr>${T.roster.map(r => `<tr><td><b>${r.id}</b></td><td><input class="inp" data-nm="${r.id}" value="${esc(r.name || '')}" style="padding:6px 10px;max-width:200px"></td><td>${esc(groupOf(r.id)?.name || '-')}</td><td>${T.members[r.id] ? '<span class="dot g"></span>등록됨' : '-'}</td><td><button class="btn xs" data-reset="${r.id}" ${T.members[r.id] ? '' : 'disabled'}>패드 초기화</button> <button class="btn xs coral" data-del="${r.id}">삭제</button></td></tr>`).join('')}</table><p class="small muted">이름은 교사 화면과 종합의견 관리에만 쓰이고 학생 화면에는 보이지 않아요.</p>`;
+  const saveName = debounce((no, v) => DB.set(`${P.roster(T.cid)}/${no}`, { no, name: v }).then(() => { const r = T.roster.find(x => x.id === no); if (r) r.name = v; }), 700);
+  $$('[data-nm]').forEach(i => i.oninput = () => saveName(i.dataset.nm, i.value));
+  $('#rsAdd').onclick = async () => { const ns = parseNumbers($('#rsNums').value).filter(n => !T.roster.find(r => r.id === n)); if (!ns.length) return; await DB.batch(ns.map(n => ({ path: `${P.roster(T.cid)}/${n}`, data: { no: n, name: '' } }))); await DB.set(P.cls(T.cid), { studentCount: T.roster.length + ns.length }); await loadClass(); renderTab(); };
+  $$('[data-reset]').forEach(b => b.onclick = async () => { const no = b.dataset.reset; if (!await confirmBox('패드 초기화', `${sLabel(no)} 학생의 패드 등록을 풀까요? 작업 자료는 지워지지 않아요.`, '초기화')) return; const m = T.members[no]; const ops = [{ path: P.member(T.cid, no), del: true }]; if (m?.uid) ops.push({ path: P.session(T.cid, m.uid), del: true }); await DB.batch(ops); await loadClass(); renderTab(); });
+  $$('[data-del]').forEach(b => b.onclick = async () => { const no = b.dataset.del; if (!await confirmBox('삭제', `${sLabel(no)}을(를) 명단에서 삭제할까요?`, '삭제', 'coral')) return; await DB.del(`${P.roster(T.cid)}/${no}`); await loadClass(); renderTab(); });
+}
+
+/* ---------- 학생별 평가 ---------- */
+async function studentBundle(no) {
+  const c = T.cid; const g = groupOf(no);
+  const [quiz, fav, self, aud] = await Promise.all([DB.get(P.quiz(c, no)), DB.get(P.favorite(c, no)), DB.get(P.selfRef(c, no)), DB.list(P.audience(c, no))].map(p => p.catch(() => null)));
+  let gs = null, lines = [], reh = null, rnotes = [];
+  if (g) { gs = await groupStats(g); lines = ((await DB.list(P.lines(c, g.id)).catch(() => [])) || []).filter(l => !l.deleted).sort((a, b) => a.order - b.order); reh = await DB.get(P.rehearsal(c, g.id)).catch(() => null); rnotes = await DB.list(P.rnotes(c, g.id)).catch(() => []); }
+  const my = (gs?.contrib || []).filter(h => h.no === no);
+  return { no, g, quiz: quiz || {}, fav: fav || {}, self: self || {}, aud: (aud || []).filter(a => a.scene || a.feeling || a.point), gs, lines, reh, rnotes: rnotes || [], my, role: gs?.roles.find(r => r.id === no) || null, obs: T.obs[no] || {} };
+}
+function scriptText(meta, lines) { return [`제목: ${meta?.title || '-'}`, `장면: ${meta?.scene || '-'} ${meta?.sceneNote || ''}`, `등장인물: ${Object.values(meta?.chars || {}).filter(c => !c.del).map(c => c.name).join(', ') || '-'}`, `해설(장소·배경): ${meta?.setting || '-'}`, ...lines.map(l => l.type === 'scene' ? `\n[${l.text}]` : l.type === 'dir' ? `(${l.text})  — 작성 ${l.author || '-'}${l.editedBy && l.editedBy !== l.author ? ', 수정 ' + l.editedBy : ''}` : l.type === 'nar' ? `해설: ${l.text}  — 작성 ${l.author || '-'}` : `${l.speaker || '?'}: ${l.text}  — 작성 ${l.author || '-'}${l.editedBy && l.editedBy !== l.author ? ', 수정 ' + l.editedBy : ''}`)].join('\n'); }
+async function tDetail() {
+  if (!T.cur) T.cur = T.roster[0]?.id; const no = T.cur; if (!no) { $('.t-main').innerHTML = '<p class="muted">학생이 없어요.</p>'; return; }
+  const i = T.roster.findIndex(r => r.id === no), prev = T.roster[i - 1]?.id, next = T.roster[i + 1]?.id;
+  const tabs = [['quiz', '1 퀴즈'], ['fav', '2 인상 깊은 부분'], ['group', '3 모둠·역할·기여'], ['script', '4 모둠 대본'], ['reh', '5 공연 준비'], ['aud', '6 공연 감상'], ['self', '7 자기 성찰'], ['obs', '8 관찰 기록'], ['ai', '9 AI 평가'], ['grade', '10 교사 채점'], ['comment', '11 종합의견']];
+  $('.t-main').innerHTML = `<div class="t-head"><button class="btn sm" id="dPrev" ${prev ? '' : 'disabled'}>◀ ${prev || ''}</button><h1>🧑‍🎓 ${esc(sLabel(no))} <span class="small muted">${esc(groupOf(no)?.name || '모둠 없음')}</span></h1><select class="inp" id="dSel" style="max-width:190px">${T.roster.map(r => `<option value="${r.id}" ${r.id === no ? 'selected' : ''}>${esc(sLabel(r.id))}</option>`).join('')}</select><button class="btn sm" id="dNext" ${next ? '' : 'disabled'}>${next || ''} ▶</button></div>
+    <div class="tabs">${tabs.map(([k, l]) => `<button data-dt="${k}" class="${T.dtab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="dBody"><p class="muted">불러오는 중…</p></div>`;
+  $('#dPrev').onclick = () => { T.cur = prev; tDetail(); }; $('#dNext').onclick = () => { T.cur = next; tDetail(); }; $('#dSel').onchange = e => { T.cur = e.target.value; tDetail(); };
+  $$('[data-dt]').forEach(b => b.onclick = () => { T.dtab = b.dataset.dt; tDetail(); });
+  const B = await studentBundle(no); const body = $('#dBody'); if (T.cur !== no) return;
+  try { DETAIL[T.dtab](body, B); } catch (e) { console.error(e); body.innerHTML = `<div class="warnbox">오류: ${esc(e.message)}</div>`; }
+}
+const DETAIL = {
+  quiz(body, B) { body.innerHTML = ['A', 'B'].map(k => { const r = B.quiz[k] || {}, qs = quizSet(k); return `<div class="card flat" style="margin-bottom:12px"><div class="row"><b style="font-size:18px">퀴즈 ${k} · ${k === 'A' ? '작품 이해' : '극본의 구성 요소'}</b><div class="grow"></div>${r.completed ? `<span class="chip sage">${r.score}/${r.total}</span>` : '<span class="chip gray">미완료</span>'}</div><table class="tbl mt"><tr><th>#</th><th>영역</th><th>문항</th><th>학생 답</th><th>결과</th><th>시도</th></tr>${qs.map((q, i) => { const a = r.answers?.[q.id]; return `<tr><td>${i + 1}</td><td class="small">${q.area}</td><td class="small">${esc(q.q)}</td><td class="small">${esc(fmtAns(q, a?.choice))}</td><td>${a ? (a.correct ? '<span class="chip sage">정답</span>' : '<span class="chip coral">오답</span>') : '-'}</td><td>${a?.attempts ?? '-'}</td></tr>`; }).join('')}</table></div>`; }).join('') + '<p class="small muted">퀴즈 점수만으로 공식 점수를 정하지 않아요. 학습 이해 확인용 자료예요.</p>'; },
+  fav(body, B) { const f = B.fav; body.innerHTML = f.updatedAt ? `<div class="card flat"><div class="row"><span class="chip wine">${esc(f.act || '장 미선택')}</span>${(f.chars || []).map(c => `<span class="chip navy">${esc(c)}</span>`).join('')}<div class="grow"></div>${f.submitted ? '<span class="chip sage">제출</span>' : '<span class="chip gray">작성 중</span>'}</div>${FAV_Q.map(([k, q]) => `<div class="mt"><b class="small">${q}</b><div class="evi mt">${nl2br(f[k] || '-')}</div></div>`).join('')}<div class="mt"><b class="small">근거가 된 대사나 행동</b><div class="evi mt">${nl2br(f.evidence || '-')}</div></div></div>` : '<div class="card flat muted">아직 작성하지 않았어요.</div>'; },
+  group(body, B) { if (!B.g) { body.innerHTML = '<div class="card flat muted">모둠이 배정되지 않았어요.</div>'; return; } const k = a => B.my.filter(h => h.action === a).length; const tasks = Object.entries(B.gs?.meta ? {} : {}); body.innerHTML = `<div class="grid2"><div class="card flat"><b>${esc(B.g.name)}</b> · 모둠원 ${(B.g.members || []).join(', ')}<div class="mt">맡은 인물: <b>${esc(B.role?.character || '-')}</b></div><div class="mt">담당 업무: ${(B.role?.duties || []).map(d => `<span class="chip">${esc(d)}</span>`).join(' ') || '-'}</div><div class="mt small muted">작업 기록 ${B.my.length}회 — 줄 추가 ${k('add')} · 수정 ${k('edit')} · 삭제 ${k('delete')} · 이동 ${k('move')} · 역할 ${k('role')} · 할 일 ${k('task')} · 리허설 ${k('rcheck') + k('rnote')}</div><div class="mt small">이 학생이 처음 쓴 줄: <b>${B.lines.filter(l => l.author === B.no).length}</b> · 고친 줄: <b>${B.lines.filter(l => l.editedBy === B.no && l.author !== B.no).length}</b></div></div><div class="card flat"><b>📝 개인 작업 기록</b><div class="mt" style="max-height:320px;overflow:auto">${B.my.map(h => `<div class="hist">${ACT_NAME[h.action] || h.action} <span class="tiny muted">${fmtTime(h.at)}</span>${h.after || h.before ? `<div class="tiny">${esc(h.before ? h.before + ' → ' : '')}${esc(h.after || '')}</div>` : ''}</div>`).join('') || '<span class="small muted">없음</span>'}</div></div></div>`; },
+  script(body, B) { if (!B.g) { body.innerHTML = '<div class="card flat muted">모둠이 없어요.</div>'; return; } body.innerHTML = `<div class="scriptpaper" style="white-space:pre-wrap;font-size:15px;line-height:28px">${B.lines.map(l => l.type === 'scene' ? `<div class="serif" style="font-weight:700;font-size:18px;margin-top:8px">[${esc(l.text)}]</div>` : `<div style="${l.author === B.no || l.editedBy === B.no ? 'background:rgba(201,162,75,.18);border-radius:4px' : ''}">${l.type === 'dir' ? `<span class="dir">(${esc(l.text)})</span>` : l.type === 'nar' ? `<span class="nar">${esc(l.text)}</span>` : `<span class="sp">${esc(l.speaker || '?')}:</span> ${esc(l.text)}`} <span class="tiny muted" style="font-family:var(--font)">${l.author ? '· ' + l.author : ''}</span></div>`).join('') || '대본이 없어요'}</div><p class="small muted">노란 줄은 이 학생이 쓰거나 고친 줄이에요.</p>`; },
+  reh(body, B) { const rc = B.reh?.checks || {}; body.innerHTML = `<div class="grid2"><div class="card flat"><b>모둠 리허설 체크</b>${REHEARSAL.map(([k, l]) => `<div class="todo"><span class="grow small">${l}</span><span class="chip ${rc[k]?.state === 'ok' ? 'sage' : rc[k]?.state === 'fix' ? 'gold' : 'gray'}">${rc[k]?.state === 'ok' ? '잘 됨' : rc[k]?.state === 'fix' ? '더 연습' : '아직'}</span><span class="tiny ${rc[k]?.by === B.no ? '' : 'muted'}">${rc[k]?.by ? rc[k].by + '번' : ''}</span></div>`).join('')}</div><div class="card flat"><b>이 학생의 리허설 메모</b>${B.rnotes.filter(n => n.no === B.no).map(n => `<div class="hist">${esc(n.kind)} <span class="tiny muted">${fmtTime(n.at)}</span><div>${esc(n.text)}</div></div>`).join('') || '<p class="small muted">없음</p>'}</div></div>`; },
+  aud(body, B) { body.innerHTML = B.aud.length ? `<div class="aud-grid">${B.aud.map(a => { const g = T.groups.find(x => x.id === a.id); return `<div class="aud"><div class="top">${esc(g?.name || a.id)} ${a.best ? '<span class="chip">⭐ 가장 인상 깊음</span>' : ''}</div><div class="bd">${AUD_Q.map(([k, q]) => `<div class="tiny muted mt">${q}</div><div class="small">${nl2br(a[k] || '-')}</div>`).join('')}${a.best ? `<div class="tiny muted mt">⭐ 자세한 까닭</div><div class="small">${nl2br(a.detail || '-')}</div>` : ''}</div></div>`; }).join('')}</div>` : '<div class="card flat muted">감상 기록이 없어요.</div>'; },
+  self(body, B) { body.innerHTML = B.self.updatedAt ? `<div class="card flat">${SELF_Q.map(([k, q]) => `<div class="mt"><b class="small">${q}</b><div class="evi mt">${nl2br(B.self[k] || '-')}</div></div>`).join('')}</div>` : '<div class="card flat muted">아직 작성하지 않았어요.</div>'; },
+  obs(body, B) {
+    const o = clone(B.obs); o.items = o.items || {}; o.memo = o.memo || {};
+    body.innerHTML = `<div class="card"><div class="warnbox small">목소리 크기, 몸짓, 실제 발표 태도처럼 웹앱이 알 수 없는 내용은 여기 기록해 주세요. AI 평가와 종합의견은 기록된 내용만 사용해요.</div>${OBS_ITEMS.map(([k, l]) => `<div class="row mt" style="align-items:flex-start;border-bottom:1px dashed var(--line);padding-bottom:10px"><div style="width:330px"><b class="small">${l}</b><div class="row mt" style="gap:4px">${[['good', '잘함'], ['ok', '보통'], ['low', '노력 필요'], ['', '미관찰']].map(([v, t]) => `<button class="btn xs ${(o.items[k] || '') === v ? (v === 'good' ? 'sage' : v === 'ok' ? 'gold' : v === 'low' ? 'coral' : 'navy') : ''}" data-ob="${k}" data-v="${v}">${t}</button>`).join('')}</div></div><textarea class="inp grow" data-om="${k}" rows="2" placeholder="간단한 메모 (선택)">${esc(o.memo[k] || '')}</textarea></div>`).join('')}<label class="lab mt">기타 관찰 내용</label><textarea class="inp" id="obEtc" rows="2">${esc(o.etc || '')}</textarea><div class="row mt"><span class="small muted grow" id="obSt">${o.updatedAt ? '저장 ' + fmtTime(o.updatedAt) : ''}</span><button class="btn pri" id="obSave">관찰 기록 저장</button></div></div>`;
+    $$('[data-ob]').forEach(b => b.onclick = () => { o.items[b.dataset.ob] = b.dataset.v; $$(`[data-ob="${b.dataset.ob}"]`).forEach(x => x.className = 'btn xs' + (x === b ? ' ' + (b.dataset.v === 'good' ? 'sage' : b.dataset.v === 'ok' ? 'gold' : b.dataset.v === 'low' ? 'coral' : 'navy') : '')); });
+    $('#obSave').onclick = async () => { $$('[data-om]').forEach(t => o.memo[t.dataset.om] = t.value); o.etc = $('#obEtc').value; o.updatedAt = Date.now(); await DB.set(`${P.obs(T.cid)}/${B.no}`, o, false); T.obs[B.no] = o; $('#obSt').textContent = '저장 ' + fmtTime(o.updatedAt); toast('저장했어요', 'ok'); };
+  },
+  ai: dAI, grade: dGrade, comment: dComment
+};
+
+/* ---------- AI 평가 ---------- */
+const AI_SYSTEM = `당신은 초등학교 5학년 국어 수행평가를 돕는 평가 보조 도구입니다. 교사가 최종 결정을 하므로 "제안"과 "근거"만 제시합니다.
+원칙:
+- 학생 개인 자료(퀴즈, 인상 깊은 부분, 감상 기록, 자기 성찰, 개인 작업 기록, 교사 관찰)에 실제로 적힌 내용만 근거로 씁니다. 없는 내용을 지어내지 않습니다.
+- 모둠 공동 대본의 완성도만으로 개인 점수를 정하지 않습니다. 이 학생이 직접 쓰거나 고친 줄, 맡은 역할, 작업 기록을 구분해서 봅니다.
+- 목소리 크기, 몸짓, 실제 발표 태도는 교사 관찰 기록에 있을 때만 사용합니다. 없으면 추측하지 말고 needsTeacherCheck에 넣습니다.
+- 퀴즈 점수만으로 점수를 정하지 않습니다(평가 항목 1의 보조 자료).
+- 같은 모둠이라도 학생마다 다르게 판단합니다.
+- 채점 기준의 표현을 그대로 적용합니다. 예: 인상 깊은 장면만 쓰고 까닭이나 느낌이 없으면 "인상적인 부분이나 그 느낌 중 일부" 수준입니다.
+- 학생의 부족한 점을 단정하거나 비난하지 않습니다.
+- 출력은 지정된 JSON 하나만, 한국어로 씁니다.`;
+function aiPromptK(B) {
+  const R = RUBRIC; const qA = B.quiz.A || {}, qB = B.quiz.B || {};
+  const wrongs = k => quizSet(k).filter(q => B.quiz[k]?.answers?.[q.id] && !B.quiz[k].answers[q.id].correct).map(q => q.concept).join(' / ') || '없음';
+  const myLines = B.lines.filter(l => l.author === B.no || l.editedBy === B.no).map(l => `${l.type === 'dir' ? '지문' : l.type === 'nar' ? '해설' : l.type === 'scene' ? '장면' : '대사(' + (l.speaker || '?') + ')'}: ${l.text}${l.author === B.no ? ' [직접 씀]' : ' [수정함]'}`);
+  const k = a => B.my.filter(h => h.action === a).length;
+  const obs = OBS_ITEMS.map(([key, l]) => { const v = B.obs.items?.[key]; const m = B.obs.memo?.[key]; return v || m ? `- ${l}: ${{ good: '잘함', ok: '보통', low: '노력 필요' }[v] || '미관찰'}${m ? ' / 메모: ' + m : ''}` : null; }).filter(Boolean).join('\n') + (B.obs.etc ? `\n- 기타: ${B.obs.etc}` : '');
+  return `[평가 요소] ${R.title}
+[성취기준] ${R.standards.join(' ')}
+[성취 수준 — 정성 기준, 점수 구간으로 기계적으로 나누지 말 것. 근거가 부족하면 "보류"]
+상: ${R.levels['상']}
+중: ${R.levels['중']}
+하: ${R.levels['하']}
+
+[채점 기준 — 총 9점]
+${R.items.map((it, i) => `평가 항목 (${i + 1}) ${it.name}\n${it.crit.map((c, s) => `  ${s}점: ${c}`).reverse().join('\n')}`).join('\n')}
+
+[평가 항목 1 자료]
+퀴즈 A(작품 이해): ${qA.completed ? qA.score + '/' + qA.total : '미완료'} · 헷갈린 개념: ${wrongs('A')}
+퀴즈 B(극본 요소): ${qB.completed ? qB.score + '/' + qB.total : '미완료'} · 헷갈린 개념: ${wrongs('B')}
+인상 깊은 부분 (선택한 장: ${B.fav.act || '-'}, 인물: ${(B.fav.chars || []).join(', ') || '-'})
+${FAV_Q.map(([key, q]) => `${q}\n→ ${B.fav[key] || '(무응답)'}`).join('\n')}
+근거: ${B.fav.evidence || '(없음)'}
+
+[평가 항목 2 자료 — 다른 모둠 공연 감상]
+${B.aud.length ? B.aud.map(a => `● ${T.groups.find(g => g.id === a.id)?.name || a.id}${a.best ? ' (가장 인상 깊은 공연으로 고름)' : ''}\n${AUD_Q.map(([key, q]) => `${q} → ${a[key] || '-'}`).join('\n')}${a.best ? `\n자세한 까닭 → ${a.detail || '-'}` : ''}`).join('\n') : '(감상 기록 없음)'}
+
+[평가 항목 3 자료 — 개인 참여]
+소속: ${B.g?.name || '없음'} / 맡은 인물: ${B.role?.character || '-'} / 담당: ${(B.role?.duties || []).join(', ') || '-'}
+개인 작업 기록: 줄 추가 ${k('add')}, 수정 ${k('edit')}, 삭제 ${k('delete')}, 이동 ${k('move')}, 역할·할 일 ${k('role') + k('task')}, 리허설 점검·메모 ${k('rcheck') + k('rnote')}
+이 학생이 쓰거나 고친 대본 줄:
+${myLines.join('\n') || '(없음)'}
+리허설 메모: ${B.rnotes.filter(n => n.no === B.no).map(n => n.kind + ': ' + n.text).join(' / ') || '(없음)'}
+자기 성찰:
+${SELF_Q.map(([key, q]) => `${q} → ${B.self[key] || '-'}`).join('\n')}
+교사 관찰 기록:
+${obs || '(없음 — 발표 태도는 판단하지 말고 교사 확인 필요로 표시)'}
+
+[모둠 공동 대본 — 참고용, 개인 점수의 직접 근거로 쓰지 말 것]
+${scriptText(B.gs?.meta, B.lines).slice(0, 3000)}
+
+[출력 JSON]
+{"i1":{"score":0,"reason":"근거(어떤 답에서 무엇을 확인했는지)"},"i2":{"score":0,"reason":"근거"},"i3":{"score":0,"reason":"근거"},
+"level":"상|중|하|보류","levelReason":"성취 수준 기준과 연결한 이유",
+"strengths":["잘한 점"],"improvements":["보완할 점"],"evidence":"구체적인 평가 근거 서술",
+"needsTeacherCheck":["교사가 직접 확인해야 할 부분"]}`;
+}
+function cleanAIK(r) { const s = k => clamp(Math.round(+r?.[k]?.score || 0), 0, 3); const out = { ...r, i1: { ...(r.i1 || {}), score: s('i1') }, i2: { ...(r.i2 || {}), score: s('i2') }, i3: { ...(r.i3 || {}), score: s('i3') } }; out.total = out.i1.score + out.i2.score + out.i3.score; out.level = ['상', '중', '하', '보류'].includes(r.level) ? r.level : '보류'; return out; }
+async function runAI(no) {
+  const B = await studentBundle(no); const raw = await AI.call({ system: AI_SYSTEM, text: aiPromptK(B), maxTokens: 3000 }); const res = cleanAIK(raw);
+  if (!B.fav.updatedAt) (res.needsTeacherCheck = res.needsTeacherCheck || []).push('인상 깊은 부분 기록이 없어요');
+  if (!B.aud.length) (res.needsTeacherCheck = res.needsTeacherCheck || []).push('공연 감상 기록이 없어요');
+  if (!Object.values(B.obs.items || {}).some(Boolean)) (res.needsTeacherCheck = res.needsTeacherCheck || []).push('교사 관찰 기록이 없어 평가 항목 3은 교사 확인이 필요해요');
+  const c = AI.cfg(); const doc = { status: 'done', result: res, at: Date.now(), model: `${c.provider}:${c.model || AI.defaultModel(c.provider)}`, teacherChecked: false };
+  await DB.set(`${P.ai(T.cid)}/${no}`, doc, false); T.ai[no] = doc; return doc;
+}
+async function batchAI() {
+  if (!AI.ready()) { T.tab = 'settings'; return renderTab(); }
+  const todo = T.roster.map(r => r.id).filter(no => !T.ai[no] || T.ai[no].status === 'error'); if (!todo.length) return toast('새로 분석할 학생이 없어요 (다시 분석은 학생별 화면에서)');
+  if (!await confirmBox('AI 분석 일괄 실행', `${todo.length}명을 분석할까요?`, '시작')) return;
+  const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.innerHTML = `<div class="modal" style="max-width:460px"><div class="modal-b center"><b>🤖 AI 분석 중…</b><p id="bm" class="muted"></p><div class="bar"><i id="bb" style="width:0"></i></div></div></div>`; document.body.appendChild(bg);
+  let fail = 0; for (let k = 0; k < todo.length; k++) { $('#bm', bg).textContent = `${sLabel(todo[k])} (${k + 1}/${todo.length})`; $('#bb', bg).style.width = k / todo.length * 100 + '%'; try { await runAI(todo[k]); } catch (e) { fail++; await DB.set(`${P.ai(T.cid)}/${todo[k]}`, { status: 'error', error: String(e.message || e), at: Date.now() }, false).catch(() => { }); T.ai[todo[k]] = { status: 'error', error: e.message }; } }
+  bg.remove(); toast(fail ? `오류 ${fail}명 — 교사 확인 필요` : '분석 완료', fail ? 'err' : 'ok'); renderTab();
+}
+function dAI(body, B) {
+  const a = T.ai[B.no]; const head = `<div class="row wrap" style="margin-bottom:12px"><button class="btn pri" id="aiRun">🤖 ${a ? '다시 분석' : 'AI 분석 실행'}</button>${AI.ready() ? '' : '<span class="chip coral">설정에서 AI 키를 입력하세요</span>'}<div class="grow"></div>${a?.status === 'done' ? `<label class="row small" style="gap:6px"><input type="checkbox" id="aiChk" ${a.teacherChecked ? 'checked' : ''} style="width:20px;height:20px">교사 확인 완료</label><button class="btn sm" id="aiApply">채점 탭에 불러오기 →</button>` : ''}</div><div class="warnbox small" style="margin-bottom:12px">AI 결과는 <b>제안</b>이에요. 학생 자료를 확인한 뒤 "교사 채점"에서 최종 결정하세요.</div>`;
+  if (!a) body.innerHTML = head + '<div class="card flat muted">아직 분석하지 않았어요.</div>';
+  else if (a.status !== 'done') body.innerHTML = head + `<div class="warnbox">⚠ AI 분석 오류: ${esc(a.error)} — 교사 확인 필요</div>`;
+  else { const r = a.result; body.innerHTML = head + `<div class="card flat"><div class="row"><span class="lvl ${r.level}" style="min-width:54px;height:54px;font-size:22px">${r.level}</span><div><div class="small muted">성취 수준 제안</div><b style="font-size:20px">총점 제안 ${r.total} / 9</b></div></div><div class="small mt">${esc(r.levelReason || '')}</div>
+    <div class="score-grid mt">${RUBRIC.items.map(it => `<div class="stat"><b>${r[it.key].score}/3</b><span>${it.short}</span></div>`).join('')}<div class="stat"><b>${r.total}/9</b><span>총점</span></div></div>
+    ${RUBRIC.items.map((it, i) => `<div class="mt"><b class="small">평가 항목 (${i + 1}) ${it.short}</b><div class="evi mt">${esc(r[it.key].reason || '')}</div></div>`).join('')}
+    <div class="grid2 mt"><div><b>👍 잘한 점</b><ul>${(r.strengths || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><b>🔧 보완할 점</b><ul>${(r.improvements || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+    <b>📌 평가 근거</b><div class="evi mt">${esc(r.evidence || '')}</div>${r.needsTeacherCheck?.length ? `<div class="warnbox small mt"><b>교사 확인 필요</b><br>${r.needsTeacherCheck.map(esc).join('<br>')}</div>` : ''}<div class="tiny muted mt">${fmtTime(a.at)} · ${esc(a.model)}</div></div>`;
+    $('#aiChk').onchange = async e => { await DB.set(`${P.ai(T.cid)}/${B.no}`, { teacherChecked: e.target.checked }); a.teacherChecked = e.target.checked; };
+    $('#aiApply').onclick = () => { T.applyAI = B.no; T.dtab = 'grade'; tDetail(); }; }
+  $('#aiRun').onclick = async () => { if (!AI.ready()) { T.tab = 'settings'; return renderTab(); } const b = $('#aiRun'); b.disabled = true; b.textContent = '분석 중…'; try { await runAI(B.no); toast('분석 완료', 'ok'); } catch (e) { await DB.set(`${P.ai(T.cid)}/${B.no}`, { status: 'error', error: String(e.message || e), at: Date.now() }, false).catch(() => { }); T.ai[B.no] = { status: 'error', error: e.message }; toast('AI 오류: ' + e.message, 'err'); } tDetail(); };
+}
+function dGrade(body, B) {
+  const g0 = T.grades[B.no] || {}; let g = clone(g0); const a = T.ai[B.no]?.result;
+  if (T.applyAI === B.no && a) { T.applyAI = null; g = { ...g, i1: a.i1.score, i2: a.i2.score, i3: a.i3.score, level: a.level === '보류' ? '' : a.level, fromAI: true }; toast('AI 제안을 불러왔어요. 확인 후 저장하세요.'); }
+  body.innerHTML = `<div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div class="card" style="flex:1.4;min-width:380px"><h3 style="margin-top:0">✍️ 교사 최종 채점 ${g0.final ? `<span class="chip sage">저장됨 ${fmtTime(g0.savedAt)}</span>` : ''}</h3>
+    ${RUBRIC.items.map((it, i) => `<div style="margin-bottom:16px"><b>평가 항목 (${i + 1})</b> <span class="small">${it.name}</span>${[3, 2, 1, 0].map(s => `<label class="todo" style="margin-top:6px;cursor:pointer"><input type="radio" name="${it.key}" value="${s}" ${+(g[it.key] ?? -1) === s ? 'checked' : ''}><b style="width:34px">${s}점</b><span class="small">${it.crit[s]}</span></label>`).join('')}</div>`).join('')}
+    <div class="row" style="background:#faf5ea;border-radius:12px;padding:12px"><b class="grow" style="font-size:18px">총점</b><b class="serif" style="font-size:28px" id="gTot">0</b><span>/ 9</span></div>
+    <div class="row mt"><b class="grow">성취 수준</b><div class="row" style="gap:4px">${['상', '중', '하', '보류'].map(l => `<button class="btn sm ${g.level === l ? 'pri' : ''}" data-lv="${l}">${l}</button>`).join('')}</div></div>
+    <label class="lab mt">교사 평가 의견</label><textarea class="inp" id="gCom" rows="3">${esc(g.comment || '')}</textarea><div class="row mt"><div class="grow small muted">${g.fromAI ? 'AI 제안을 불러온 상태예요. 저장해야 확정돼요.' : ''}</div><button class="btn pri lg" id="gSave">최종 결과 저장</button></div></div>
+    <div class="card flat" style="flex:1;min-width:300px"><b>📏 성취 수준 (평가 기준안)</b>${['상', '중', '하'].map(l => `<div class="evi mt"><span class="lvl ${l}">${l}</span> ${RUBRIC.levels[l]}</div>`).join('')}<div class="warnbox small mt">같은 모둠이라도 개인의 역할과 참여 기록으로 따로 판단해요. 평가 항목 3은 교사 관찰 기록을 꼭 확인하세요.</div>${a ? `<div class="mt"><b>🤖 AI 제안</b><div class="small">(1) ${a.i1.score} · (2) ${a.i2.score} · (3) ${a.i3.score} → <b>${a.total}점 · ${a.level}</b></div><button class="btn sm mt" id="gLoadAI">AI 제안 불러오기</button></div>` : ''}</div></div>`;
+  let level = g.level || ''; const tot = () => RUBRIC.items.reduce((s, it) => s + (+($(`input[name="${it.key}"]:checked`)?.value || 0)), 0); const upd = () => $('#gTot').textContent = tot(); upd();
+  $$('input[type=radio]').forEach(r => r.onchange = upd);
+  $$('[data-lv]').forEach(b => b.onclick = () => { level = b.dataset.lv; $$('[data-lv]').forEach(x => x.classList.toggle('pri', x === b)); });
+  const la = $('#gLoadAI'); if (la) la.onclick = () => { T.applyAI = B.no; tDetail(); };
+  $('#gSave').onclick = async () => { if (RUBRIC.items.some(it => !$(`input[name="${it.key}"]:checked`))) return toast('세 항목의 점수를 모두 골라 주세요', 'err'); if (!level) return toast('성취 수준을 골라 주세요', 'err'); const doc = { i1: +$('input[name="i1"]:checked').value, i2: +$('input[name="i2"]:checked').value, i3: +$('input[name="i3"]:checked').value, total: tot(), level, comment: $('#gCom').value, final: level !== '보류', savedAt: Date.now(), aiTotal: a?.total ?? null, aiLevel: a?.level ?? null }; await DB.set(`${P.grades(T.cid)}/${B.no}`, doc, false); T.grades[B.no] = doc; if (T.ai[B.no]?.status === 'done') { DB.set(`${P.ai(T.cid)}/${B.no}`, { teacherChecked: true }).catch(() => { }); T.ai[B.no].teacherChecked = true; } toast('저장했어요', 'ok'); tDetail(); };
+}
+
+/* ---------- 학기말 종합의견 (350~450바이트) ---------- */
+const BYTE_MIN = 350, BYTE_MAX = 450;
+const byteTag = t => { const b = utf8Bytes(t); return `<span class="bytes ${b < BYTE_MIN ? 'under' : b > BYTE_MAX ? 'over' : 'ok'}">${b}바이트</span>`; };
+const COMMENT_SYSTEM = `당신은 초등학교 담임교사의 학기말 국어과 종합의견(교과 세부능력 및 특기사항) 초안 작성을 돕습니다.
+작성 원칙:
+- 교사가 직접 쓴 것처럼 자연스럽게, '~함.', '~할 수 있음.', '~하는 모습이 돋보임.' 같은 종결 표현을 씁니다.
+- UTF-8 기준 350~450바이트(한글 약 120~150자)로 씁니다. 한글 한 글자는 3바이트, 공백·마침표는 1바이트입니다.
+- 학생이 실제로 한 활동만 씁니다: ① 작품의 인물·사건·배경 파악, 극본의 구성 요소 이해, 인상 깊은 부분과 까닭·느낌 ② 모둠 극본 구성, 대사·지문 작성, 맡은 역할, 개인 기여 ③ 친구들의 공연 감상, 인상적인 장면과 느낌, 자기 성찰.
+- 학생이 쓴 구체적인 내용(고른 장면, 인물, 맡은 역할, 감상한 장면)을 반영해 학생마다 다르게 씁니다.
+- 목소리·몸짓·발표 태도·협력 태도는 교사 관찰 기록에 있을 때만 씁니다. 없으면 쓰지 않습니다.
+- 점수, 상·중·하, 퀴즈 점수를 쓰지 않습니다. 이름을 쓰지 않습니다. 과도한 칭찬과 추상적인 미사여구를 피합니다. 부족한 점을 부정적으로 단정하지 않습니다.
+- 아래 예시는 문체만 참고하고 여행·발표 내용은 쓰지 않습니다.
+[문체 예시] "여행에서 겪은 일과 느낀 점을 여정, 견문, 감상이 명확하게 드러나도록 짜임새 있게 기행문을 작성함. … 발표 자료를 성실하게 제작하고 핵심 내용을 자신감 있게 전달하는 모습을 보임."
+[이번 활동 예시] "샬럿의 거미줄을 감상하고 인물의 행동과 사건의 흐름을 정확히 파악하며 인상 깊었던 장면과 그 이유를 구체적으로 설명함. 모둠원들과 협력하여 극본의 대사와 지문을 구성하고 상황에 어울리는 말투와 몸짓으로 공연을 표현하였으며, 친구들의 발표를 감상하고 기억에 남는 장면에 대한 자신의 느낌을 적극적으로 나눔."
+- 반드시 {"comment":"..."} JSON 하나만 출력합니다.`;
+async function genComment(no) {
+  const B = await studentBundle(no); const g = T.grades[no], a = T.ai[no]?.result, rec = T.records[no] || {};
+  const units = (rec.units || []).filter(u => u.content?.trim()).map(u => `- ${u.unit}: ${u.content}`).join('\n');
+  const obs = OBS_ITEMS.map(([k, l]) => { const v = B.obs.items?.[k]; const m = B.obs.memo?.[k]; return v || m ? `- ${l}: ${{ good: '잘함', ok: '보통', low: '노력 필요' }[v] || ''} ${m || ''}` : null; }).filter(Boolean).join('\n') + (B.obs.etc ? `\n- 기타: ${B.obs.etc}` : '');
+  const text = `[인상 깊은 부분] 장: ${B.fav.act || '-'} / 인물: ${(B.fav.chars || []).join(', ') || '-'}\n${FAV_Q.map(([k]) => B.fav[k] || '').filter(Boolean).join(' / ') || '(없음)'}\n[퀴즈 결과(언급 금지, 참고만)] A ${B.quiz.A?.score ?? '-'}/${QUIZ_A.length}, B ${B.quiz.B?.score ?? '-'}/${QUIZ_B.length}\n[모둠·역할] ${B.g?.name || '-'} / 맡은 인물: ${B.role?.character || '-'} / 담당: ${(B.role?.duties || []).join(', ') || '-'} / 대본 작업 기록 ${B.my.length}회, 직접 쓴 줄 ${B.lines.filter(l => l.author === no).length}개\n[이 학생이 쓴 대사·지문 예] ${B.lines.filter(l => l.author === no).slice(0, 4).map(l => (l.speaker ? l.speaker + ': ' : '') + l.text).join(' / ') || '-'}\n[공연 감상] ${B.aud.map(a => `${T.groups.find(x => x.id === a.id)?.name}: ${a.scene || ''} ${a.point || ''} ${a.feeling || ''}${a.best ? ' (가장 인상 깊음: ' + (a.detail || '') + ')' : ''}`).join(' / ') || '(없음)'}\n[자기 성찰] ${SELF_Q.map(([k]) => B.self[k]).filter(Boolean).join(' / ') || '(없음)'}\n[교사 관찰 — 태도 서술은 이것만 근거]\n${obs || '(없음: 태도·목소리·몸짓 서술 금지)'}\n[교사 평가 의견] ${g?.comment || '-'}\n[AI 분석 요약] ${a ? (a.strengths || []).join(' / ') : '-'}\n[다른 국어 단원 기록]\n${units || '(없음: 이번 6단원 활동만으로 작성)'}`;
+  let t = ''; for (let tryN = 0; tryN < 2; tryN++) { const r = await AI.call({ system: COMMENT_SYSTEM, text: tryN ? text + `\n\n앞의 초안은 ${utf8Bytes(t)}바이트였어요. 350~450바이트가 되도록 다시 써 주세요.` : text, maxTokens: 1200 }); t = String(r.comment || '').trim(); const b = utf8Bytes(t); if (b >= BYTE_MIN && b <= BYTE_MAX) break; }
+  if (!t) throw new Error('빈 응답'); const d = { ai: t, text: t, at: Date.now(), confirmed: false, bytes: utf8Bytes(t) }; await DB.set(`${P.comments(T.cid)}/${no}`, d); T.comments[no] = { ...(T.comments[no] || {}), ...d }; return t;
+}
+function dComment(body, B) {
+  const rec = T.records[B.no] || { units: [] }; rec.units = rec.units || []; const cm = T.comments[B.no] || {};
+  body.innerHTML = `<div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div class="card" style="flex:1.3;min-width:360px"><b>📝 학기말 국어과 종합의견</b> ${cm.confirmed ? '<span class="chip sage">확정</span>' : ''}<textarea class="inp mt" id="cmText" rows="7">${esc(cm.text ?? cm.ai ?? '')}</textarea><div class="row mt"><span class="small muted grow" id="cmSt">${cm.at ? '생성 ' + fmtTime(cm.at) : ''}</span><span id="cmB">${byteTag(cm.text ?? cm.ai ?? '')}</span><span class="small muted">/ 목표 350~450</span></div>
+    <div class="row wrap mt"><button class="btn pri" id="cmGen">🤖 AI로 생성</button><button class="btn" id="cmCopy">복사</button><label class="row small" style="gap:6px"><input type="checkbox" id="cmConf" ${cm.confirmed ? 'checked' : ''} style="width:20px;height:20px">최종 확정</label></div></div>
+    <div class="card flat" style="flex:1;min-width:300px"><b>📚 다른 국어 단원·활동 기록</b> <span class="small muted">(입력하면 종합의견에 함께 반영)</span><div id="units"></div><button class="btn sm mt" id="uAdd">＋ 추가</button><button class="btn sm pri mt" id="uSave">저장</button></div></div>`;
+  const drawU = () => { $('#units').innerHTML = rec.units.map((u, i) => `<div class="row mt" style="align-items:flex-start"><input class="inp" data-un="${i}" value="${esc(u.unit)}" placeholder="단원/활동" style="width:140px"><textarea class="inp" data-uc="${i}" rows="2">${esc(u.content)}</textarea><button class="btn xs" data-ud="${i}">✕</button></div>`).join(''); $$('[data-un]').forEach(x => x.oninput = () => rec.units[+x.dataset.un].unit = x.value); $$('[data-uc]').forEach(x => x.oninput = () => rec.units[+x.dataset.uc].content = x.value); $$('[data-ud]').forEach(x => x.onclick = () => { rec.units.splice(+x.dataset.ud, 1); drawU(); }); };
+  drawU(); $('#uAdd').onclick = () => { rec.units.push({ unit: '', content: '' }); drawU(); };
+  $('#uSave').onclick = async () => { await DB.set(`${P.records(T.cid)}/${B.no}`, { units: rec.units, updatedAt: Date.now() }, false); T.records[B.no] = rec; toast('저장했어요', 'ok'); };
+  const save = debounce(async () => { const t = $('#cmText')?.value; if (t == null) return; const d = { text: t, editedAt: Date.now(), bytes: utf8Bytes(t) }; await DB.set(`${P.comments(T.cid)}/${B.no}`, d); T.comments[B.no] = { ...(T.comments[B.no] || {}), ...d }; const st = $('#cmSt'); if (st) st.textContent = '자동 저장 ' + fmtTime(d.editedAt); }, 800);
+  $('#cmText').oninput = () => { $('#cmB').innerHTML = byteTag($('#cmText').value); save(); };
+  $('#cmCopy').onclick = () => copyText($('#cmText').value);
+  $('#cmConf').onchange = async e => { save.flush(); await DB.set(`${P.comments(T.cid)}/${B.no}`, { confirmed: e.target.checked }); T.comments[B.no] = { ...(T.comments[B.no] || {}), confirmed: e.target.checked }; };
+  $('#cmGen').onclick = async () => { if (!AI.ready()) { T.tab = 'settings'; return renderTab(); } const b = $('#cmGen'); b.disabled = true; b.textContent = '생성 중…'; try { const t = await genComment(B.no); $('#cmText').value = t; $('#cmB').innerHTML = byteTag(t); toast('생성했어요. 꼭 읽고 다듬어 주세요', 'ok'); } catch (e) { toast('생성 오류: ' + e.message, 'err'); } b.disabled = false; b.textContent = '🤖 AI로 생성'; };
+}
+function tComments() {
+  $('.t-main').innerHTML = `<div class="t-head"><h1>📝 학기말 국어과 종합의견</h1><button class="btn pri" id="cmAll">🤖 전체 일괄 생성</button><button class="btn" id="cmCopyAll">번호순 전체 복사</button><button class="btn" id="cmX">엑셀</button><button class="btn" id="cmC">CSV</button></div>
+    <div class="warnbox small" style="margin-bottom:12px">목표 분량: UTF-8 <b>350~450바이트</b> (한글 1자 = 3바이트). 고치면 바이트 수가 바로 다시 계산되고 자동 저장돼요. 확정한 학생은 일괄 생성에서 건너뛰어요.</div>
+    <table class="tbl"><tr><th style="width:90px">번호</th><th>종합의견</th><th style="width:170px">상태</th></tr>${T.roster.map(r => { const c = T.comments[r.id] || {}, t = c.text ?? c.ai ?? ''; return `<tr><td><b>${r.id}</b><div class="tiny muted">${esc(r.name || '')}</div></td><td><textarea class="inp" data-cm="${r.id}" rows="3">${esc(t)}</textarea></td><td><div class="col" style="gap:4px"><span data-cb="${r.id}">${byteTag(t)}</span><span class="chip ${c.confirmed ? 'sage' : t ? 'sun' : 'gray'}">${c.confirmed ? '확정' : c.editedAt ? '수정됨' : c.ai ? 'AI 생성' : '없음'}</span><div class="row" style="gap:4px"><button class="btn xs" data-cg="${r.id}">생성</button><button class="btn xs" data-cc="${r.id}">복사</button></div><label class="row tiny" style="gap:4px"><input type="checkbox" data-cf="${r.id}" ${c.confirmed ? 'checked' : ''}>확정</label></div></td></tr>`; }).join('')}</table>`;
+  const sv = {};
+  $$('[data-cm]').forEach(t => { const no = t.dataset.cm; sv[no] = debounce(async () => { const d = { text: t.value, editedAt: Date.now(), bytes: utf8Bytes(t.value) }; await DB.set(`${P.comments(T.cid)}/${no}`, d).catch(() => toast('저장 실패', 'err')); T.comments[no] = { ...(T.comments[no] || {}), ...d }; }, 800); t.oninput = () => { $(`[data-cb="${no}"]`).innerHTML = byteTag(t.value); sv[no](); }; });
+  $$('[data-cc]').forEach(b => b.onclick = () => copyText($(`[data-cm="${b.dataset.cc}"]`).value));
+  $$('[data-cf]').forEach(c => c.onchange = async () => { const no = c.dataset.cf; sv[no]?.flush(); await DB.set(`${P.comments(T.cid)}/${no}`, { confirmed: c.checked }); T.comments[no] = { ...(T.comments[no] || {}), confirmed: c.checked }; tComments(); });
+  $$('[data-cg]').forEach(b => b.onclick = async () => { if (!AI.ready()) { T.tab = 'settings'; return renderTab(); } b.disabled = true; try { await genComment(b.dataset.cg); tComments(); } catch (e) { toast(`${b.dataset.cg}번: ${e.message}`, 'err'); b.disabled = false; } });
+  $('#cmAll').onclick = async () => { if (!AI.ready()) { T.tab = 'settings'; return renderTab(); } const todo = T.roster.map(r => r.id).filter(no => !T.comments[no]?.confirmed); if (!todo.length) return toast('모두 확정되었어요'); if (!await confirmBox('전체 일괄 생성', `${todo.length}명의 종합의견을 생성할까요? (확정 제외, 기존 초안은 바뀌어요)`, '생성')) return; const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.innerHTML = `<div class="modal" style="max-width:460px"><div class="modal-b center"><b>📝 생성 중…</b><p id="bm" class="muted"></p><div class="bar"><i id="bb" style="width:0"></i></div></div></div>`; document.body.appendChild(bg); const fail = []; for (let k = 0; k < todo.length; k++) { $('#bm', bg).textContent = `${todo[k]}번 (${k + 1}/${todo.length})`; $('#bb', bg).style.width = k / todo.length * 100 + '%'; try { await genComment(todo[k]); } catch (e) { fail.push(`${todo[k]}번: ${e.message}`); } } bg.remove(); if (fail.length) modal({ title: '일부 생성하지 못했어요', body: `<p class="small">${fail.map(esc).join('<br>')}</p>`, actions: [{ label: '확인', value: 1 }] }); tComments(); };
+  const rows = () => [['번호', '이름', '종합의견', '바이트', '확정'], ...T.roster.map(r => { const t = T.comments[r.id]?.text ?? T.comments[r.id]?.ai ?? ''; return [+r.id, r.name || '', t, utf8Bytes(t), T.comments[r.id]?.confirmed ? 'O' : '']; })];
+  $('#cmCopyAll').onclick = () => copyText(T.roster.map(r => `${r.id}\t${(T.comments[r.id]?.text ?? T.comments[r.id]?.ai ?? '').replace(/\n/g, ' ')}`).join('\n'));
+  $('#cmX').onclick = () => downloadXLSX([{ name: '국어 종합의견', rows: rows() }], `${T.cls.name}_국어_종합의견.xlsx`);
+  $('#cmC').onclick = () => downloadCSV(rows(), `${T.cls.name}_국어_종합의견.csv`);
+}
+
+/* ---------- 내보내기 ---------- */
+function tExport() {
+  $('.t-main').innerHTML = `<div class="t-head"><h1>⬇️ 내보내기</h1></div><div class="aud-grid"><button class="card" id="exAll" style="text-align:left"><b style="font-size:17px">📦 학급 전체 자료 (엑셀 한 파일)</b><div class="small muted mt">명단·모둠·퀴즈·인상 깊은 부분·역할과 기여·리허설·감상·성찰·관찰·AI·채점·종합의견</div></button><button class="card" id="exScripts" style="text-align:left"><b style="font-size:17px">📜 모둠별 대본 (텍스트)</b><div class="small muted mt">모든 모둠의 최종 대본을 한 파일로</div></button><button class="card" id="exCm" style="text-align:left"><b style="font-size:17px">📝 종합의견 CSV</b><div class="small muted mt">번호·이름·의견·바이트</div></button></div>`;
+  $('#exAll').onclick = async () => { const b = $('#exAll'); b.disabled = true; try { await exportAll(); } catch (e) { toast('오류: ' + e.message, 'err'); } b.disabled = false; };
+  $('#exScripts').onclick = async () => { let out = ''; for (const g of T.groups) { const [meta, lines] = await Promise.all([DB.get(P.script(T.cid, g.id)), DB.list(P.lines(T.cid, g.id))]); out += `==== ${g.name} (${(g.members || []).join(', ')}) ====\n` + scriptText(meta, (lines || []).filter(l => !l.deleted).sort((a, b) => a.order - b.order)) + '\n\n'; } downloadBlob(new Blob(['\ufeff' + out], { type: 'text/plain;charset=utf-8' }), `${T.cls.name}_모둠별대본.txt`); };
+  $('#exCm').onclick = () => downloadCSV([['번호', '이름', '종합의견', '바이트', '확정'], ...T.roster.map(r => { const t = T.comments[r.id]?.text ?? T.comments[r.id]?.ai ?? ''; return [+r.id, r.name || '', t, utf8Bytes(t), T.comments[r.id]?.confirmed ? 'O' : '']; })], `${T.cls.name}_국어_종합의견.csv`);
+}
+async function exportAll() {
+  const nos = T.roster.map(r => r.id); toast('자료를 모으는 중…'); const Bs = []; for (const no of nos) Bs.push(await studentBundle(no));
+  const sheets = [
+    { name: '명단·모둠', rows: [['번호', '이름', '모둠', '맡은 인물', '담당'], ...Bs.map(B => [+B.no, sName(B.no), B.g?.name || '', B.role?.character || '', (B.role?.duties || []).join(', ')])] },
+    { name: '퀴즈', rows: [['번호', '이름', '퀴즈A', '퀴즈B', ...QUIZ_A.map((q, i) => 'A' + (i + 1)), ...QUIZ_B.map((q, i) => 'B' + (i + 1))], ...Bs.map(B => [+B.no, sName(B.no), B.quiz.A?.score ?? '', B.quiz.B?.score ?? '', ...QUIZ_A.map(q => B.quiz.A?.answers?.[q.id] ? (B.quiz.A.answers[q.id].correct ? 'O' : 'X') : ''), ...QUIZ_B.map(q => B.quiz.B?.answers?.[q.id] ? (B.quiz.B.answers[q.id].correct ? 'O' : 'X') : '')])] },
+    { name: '인상 깊은 부분', rows: [['번호', '이름', '장', '인물', ...FAV_Q.map(f => f[1]), '근거'], ...Bs.map(B => [+B.no, sName(B.no), B.fav.act || '', (B.fav.chars || []).join(', '), ...FAV_Q.map(([k]) => B.fav[k] || ''), B.fav.evidence || ''])] },
+    { name: '대본 기여', rows: [['번호', '이름', '모둠', '작업 기록 수', '줄 추가', '수정', '삭제', '직접 쓴 줄', '리허설 점검·메모'], ...Bs.map(B => { const k = a => B.my.filter(h => h.action === a).length; return [+B.no, sName(B.no), B.g?.name || '', B.my.length, k('add'), k('edit'), k('delete'), B.lines.filter(l => l.author === B.no).length, k('rcheck') + k('rnote')]; })] },
+    { name: '공연 감상', rows: [['번호', '이름', '감상한 모둠', '최고 공연', ...AUD_Q.map(a => a[1]), '자세한 까닭'], ...Bs.flatMap(B => B.aud.map(a => [+B.no, sName(B.no), T.groups.find(g => g.id === a.id)?.name || a.id, a.best ? '⭐' : '', ...AUD_Q.map(([k]) => a[k] || ''), a.detail || '']))] },
+    { name: '자기 성찰', rows: [['번호', '이름', ...SELF_Q.map(s => s[1])], ...Bs.map(B => [+B.no, sName(B.no), ...SELF_Q.map(([k]) => B.self[k] || '')])] },
+    { name: '교사 관찰', rows: [['번호', '이름', ...OBS_ITEMS.map(o => o[1]), '기타'], ...Bs.map(B => [+B.no, sName(B.no), ...OBS_ITEMS.map(([k]) => [{ good: '잘함', ok: '보통', low: '노력 필요' }[B.obs.items?.[k]] || '', B.obs.memo?.[k] || ''].filter(Boolean).join(' / ')), B.obs.etc || ''])] },
+    { name: 'AI 평가', rows: [['번호', '이름', '항목1', '항목2', '항목3', '총점', '수준', '잘한 점', '보완할 점', '근거', '교사 확인 필요'], ...nos.map(no => { const a = T.ai[no]; if (a?.status !== 'done') return [+no, sName(no), a ? '오류' : '미분석']; const r = a.result; return [+no, sName(no), r.i1.score, r.i2.score, r.i3.score, r.total, r.level, (r.strengths || []).join(' / '), (r.improvements || []).join(' / '), r.evidence || '', (r.needsTeacherCheck || []).join(' / ')]; })] },
+    { name: '최종 채점', rows: [['번호', '이름', '항목1(3)', '항목2(3)', '항목3(3)', '총점(9)', '성취 수준', '교사 의견'], ...nos.map(no => { const g = T.grades[no]; return g ? [+no, sName(no), g.i1, g.i2, g.i3, g.total, g.level, g.comment || ''] : [+no, sName(no)]; })] },
+    { name: '종합의견', rows: [['번호', '이름', '종합의견', '바이트', '확정'], ...nos.map(no => { const t = T.comments[no]?.text ?? T.comments[no]?.ai ?? ''; return [+no, sName(no), t, utf8Bytes(t), T.comments[no]?.confirmed ? 'O' : '']; })] }
+  ];
+  await downloadXLSX(sheets, `${T.cls.name}_국어6단원_학급전체자료.xlsx`);
+}
+
+/* ---------- 설정 ---------- */
+function tSettings() {
+  const c = T.cls, a = AI.cfg();
+  $('.t-main').innerHTML = `<div class="t-head"><h1>⚙️ 설정</h1></div><div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div class="card" style="flex:1;min-width:340px"><b>🏫 학급</b><label class="lab mt">학급 이름</label><input class="inp" id="sName" value="${esc(c.name)}"><button class="btn sm mt" id="sSave">저장</button>
+    <div class="row mt" style="padding:12px;background:#faf5ea;border-radius:12px"><div class="grow"><b>학생 입장 열기</b><div class="small muted">끄면 새 패드의 입장을 막아요</div></div><div class="row" style="gap:4px"><button class="btn sm ${c.joinOpen !== false ? 'pri' : ''}" data-jo="1">켜기</button><button class="btn sm ${c.joinOpen === false ? 'pri' : ''}" data-jo="0">끄기</button></div></div>
+    <button class="btn sm coral mt" id="sDel">학급 삭제</button></div>
+    <div class="card" style="flex:1;min-width:340px"><b>🤖 AI 설정</b><p class="small muted" style="line-height:1.6">API 키는 <b>이 PC 브라우저에만</b> 저장되고 학생 화면·데이터베이스·웹앱 파일에는 들어가지 않아요.</p><label class="lab">AI 공급자</label><select class="inp" id="aiProv"><option value="gemini" ${a.provider === 'gemini' ? 'selected' : ''}>Google Gemini</option><option value="claude" ${a.provider === 'claude' ? 'selected' : ''}>Anthropic Claude</option></select><label class="lab mt">API 키</label><input class="inp" id="aiKey" type="password" value="${esc(a.key)}" autocomplete="off"><label class="lab mt">모델 (비우면 기본값)</label><input class="inp" id="aiModel" value="${esc(a.model)}" placeholder="${AI.defaultModel(a.provider)}"><div class="row mt"><button class="btn pri" id="aiSave">저장</button><button class="btn" id="aiTest">연결 테스트</button></div><div id="aiMsg" class="small mt"></div></div></div>`;
+  $('#sSave').onclick = async () => { const n = $('#sName').value.trim() || c.name; await DB.set(P.cls(T.cid), { name: n }); T.cls.name = n; DB.set(P.code(c.code), { className: n }).catch(() => { }); toast('저장했어요', 'ok'); renderTab(); };
+  $$('[data-jo]').forEach(b => b.onclick = async () => { const v = b.dataset.jo === '1'; await DB.set(P.cls(T.cid), { joinOpen: v }); T.cls.joinOpen = v; await DB.set(P.code(c.code), { joinOpen: v }).catch(() => { }); renderTab(); });
+  $('#sDel').onclick = async () => { if (!await confirmBox('학급 삭제', `"${esc(c.name)}" 학급과 코드 ${c.code}를 삭제할까요?`, '삭제', 'coral')) return; await DB.del(P.code(c.code)).catch(() => { }); await DB.del(P.cls(T.cid)); T.cid = null; teacherHome(); };
+  const save = () => AI.setCfg({ provider: $('#aiProv').value, key: $('#aiKey').value.trim(), model: $('#aiModel').value.trim() });
+  $('#aiSave').onclick = () => { save(); toast('저장했어요', 'ok'); };
+  $('#aiTest').onclick = async () => { save(); $('#aiMsg').textContent = '확인 중…'; try { const r = await AI.call({ system: 'JSON으로만 답하세요.', text: '{"ok":true}를 그대로 출력하세요.', maxTokens: 2000 }); $('#aiMsg').innerHTML = r.ok ? '✅ 연결 성공' : '응답 형식이 달라요'; } catch (e) { $('#aiMsg').innerHTML = `❌ ${esc(e.message)}`; } };
+}
+
+/* =====================================================================
+   시작
+   ===================================================================== */
+(async () => {
+  app().innerHTML = `<div class="join-bg"><div class="card center"><div class="serif" style="font-size:24px">🎭 극장 문을 여는 중…</div></div></div>`;
+  try { await DB.init(); } catch (e) { console.error(e); app().innerHTML = `<div class="join-bg"><div class="card center" style="max-width:520px"><h3>서버에 연결하지 못했어요</h3><p class="muted">인터넷 연결을 확인해 주세요.</p><button class="btn pri" onclick="location.reload()">다시 시도</button></div></div>`; return; }
+  if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;left:10px;bottom:8px;z-index:9;background:var(--wine);color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px">데모 모드 · 이 기기에만 저장 (실제 Firebase 아님)</div>');
+  if (QS.has('teacher')) return teacherBoot();
+  const uid = DEMO && QS.has('tab') ? DB.uid() : null; const st = lsGet(uid ? 'thr_stu_' + uid : 'thr_stu');
+  if (st?.classId && (!QS.get('code') || QS.get('code') === st.code)) return enterStudent(st);
+  showJoin(QS.get('code') || '');
+})();
+</script>
+</body>
+</html>
