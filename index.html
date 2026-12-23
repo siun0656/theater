@@ -352,6 +352,9 @@ const DB = (() => {
       if (DEMO) { const d = demoRead()[path]; return d ? { id: path.split('/').pop(), ...clone(d) } : null; }
       const s = await F.fsM.getDoc(F.fsM.doc(F.db, path)); return s.exists() ? { id: s.id, ...decFS(s.data()) } : null;
     },
+    async fresh(path) { // 패드에 남은 기록이 아니라 서버에 직접 확인
+      if (DEMO) return this.get(path); const s = await withTimeout(F.fsM.getDocFromServer(F.fsM.doc(F.db, path)), 20000); return s.exists() ? { id: s.id, ...decFS(s.data()) } : null;
+    },
     async list(path) {
       if (DEMO) return colOf(demoRead(), path);
       const s = await F.fsM.getDocs(F.fsM.collection(F.db, path)); return s.docs.map(d => ({ id: d.id, ...decFS(d.data()) }));
@@ -562,7 +565,9 @@ const myGroup = () => S.groups.find(g => (g.members || []).includes(S.no));
 function updSummary(patch = {}) {
   const g = myGroup();
   const sum = { no: S.no, lessonDone: Object.keys(S.learn.done || {}).length, quizA: S.quiz.A?.completed ? `${S.quiz.A.score}/${S.quiz.A.total}` : null, quizB: S.quiz.B?.completed ? `${S.quiz.B.score}/${S.quiz.B.total}` : null, favDone: !!S.fav.submitted, group: g?.id || null, audienceCount: Object.values(S.aud || {}).filter(a => a.scene || a.feeling).length, selfDone: !!S.selfRef.submitted, lastActive: Date.now(), ...patch };
-  return DB.set(P.stu(S.classId, S.no), sum).catch(e => console.warn(e));
+  const { lastActive, ...core } = sum, sig = JSON.stringify(core); if (sig === updSummary.sig && Date.now() - updSummary.at < 300000) return Promise.resolve();
+  updSummary.sig = sig; updSummary.at = Date.now();
+  return DB.set(P.stu(S.classId, S.no), sum).catch(e => { updSummary.sig = null; console.warn(e); });
 }
 
 /* ---------- 입장 ---------- */
@@ -586,6 +591,11 @@ function showJoin(prefill = '') {
   $$('#jCode,#jNo').forEach(i => i.oninput = () => i.value = i.value.replace(/\D/g, ''));
   $('#jGo').onclick = doJoin; $('#toTeacher').onclick = () => showTeacherLogin();
 }
+function whyFail(e) {
+  const c = String(e?.code || '') + ' ' + String(e?.message || e);
+  const t = /exhausted|quota/i.test(c) && !/auth/i.test(c) ? '오늘 쓸 수 있는 데이터베이스 사용량을 다 썼어요. 오후 5시쯤 다시 열려요.' : /too-many-requests/i.test(c) ? '새로 로그인한 패드가 너무 많아 잠시 막혔어요. 조금 뒤 다시 해 보세요.' : /permission/i.test(c) ? '이 패드의 입장이 허락되지 않았어요. 선생님께 보여 주세요.' : '서버에서 답이 오지 않아요. 잠시 뒤 다시 눌러요.';
+  return `${t}<br><span class="tiny muted" style="word-break:break-all">오류 내용: ${esc(c.trim().slice(0, 200))}</span>`;
+}
 async function doJoin() {
   const code = $('#jCode').value.trim(), no = String(parseInt($('#jNo').value.trim() || '0', 10) || ''), msg = $('#jMsg');
   const lock = lsGet('thr_join_lock', { n: 0, until: 0 });
@@ -596,30 +606,29 @@ async function doJoin() {
   try {
     const uid = await DB.signIn(); const cc = await DB.get(P.code(code));
     if (!cc) return fail('학급 코드를 찾을 수 없어요.'); if (cc.joinOpen === false) return fail('지금은 입장이 닫혀 있어요. 선생님께 말해요.');
-    const classId = cc.classId; let ses = null; try { ses = await DB.get(P.session(classId, uid)); } catch (e) { }
+    const classId = cc.classId; const ses = await DB.fresh(P.session(classId, uid));
     if (ses && ses.studentNo !== no) return fail(`이 패드는 이미 ${ses.studentNo}번으로 등록되어 있어요. 선생님께 말해요.`);
     if (!ses) {
       if (DB.mode === 'demo') { const r = await DB.get(`${P.roster(classId)}/${no}`); const m = await DB.get(P.member(classId, no)); if (!r || (m && m.uid !== uid)) return fail('번호를 확인해 주세요. 이미 다른 패드에서 쓰는 번호라면 선생님께 말해요.'); }
       try { await DB.batch([{ path: P.member(classId, no), data: { uid, at: Date.now() } }, { path: P.session(classId, uid), data: { studentNo: no, at: Date.now() } }]); }
-      catch (e) { console.warn(e); return fail('번호를 확인해 주세요. 등록되지 않았거나 다른 패드에서 쓰고 있는 번호예요.'); }
+      catch (e) { console.warn(e); if (!/permission/i.test(DB.errCode(e))) throw e; return fail(`${no}번은 다른 패드에 등록되어 있거나 명단에 없는 번호예요. 선생님께 "${no}번 패드 초기화"를 부탁해요.`); }
     }
     lsSet('thr_join_lock', { n: 0, until: 0 }); lsSet(DEMO && QS.has('tab') ? 'thr_stu_' + uid : 'thr_stu', { code, classId, no }); enterStudent({ code, classId, no });
-  } catch (e) { console.error(e); $('#jGo').disabled = false; msg.textContent = '연결에 문제가 있어요. 와이파이를 확인해요.'; }
+  } catch (e) { console.error(e); $('#jGo').disabled = false; msg.innerHTML = whyFail(e); }
 }
 async function enterStudent({ code, classId, no }) {
   Object.assign(S, { code, classId, no });
   app().innerHTML = `<div class="join-bg"><div class="card center"><div class="serif" style="font-size:24px">막이 오르는 중… 🎭</div></div></div>`;
   try {
-    const uid = await DB.signIn(); const ses = await DB.get(P.session(classId, uid));
+    const uid = await DB.signIn(); const ses = await DB.fresh(P.session(classId, uid));
     if (!ses || ses.studentNo !== no) { localStorage.removeItem('thr_stu'); return showJoin(code); }
-    DB.set(P.session(classId, uid), { studentNo: no, lastSeen: Date.now() }).catch(() => { });
     const [cls, groups, learn, quiz, fav, selfRef, aud] = await Promise.all([DB.get(P.cls(classId)), DB.list(P.groups(classId)), DB.get(P.learn(classId, no)), DB.get(P.quiz(classId, no)), DB.get(P.favorite(classId, no)), DB.get(P.selfRef(classId, no)), DB.list(P.audience(classId, no))]);
     S.cls = cls || {}; S.groups = (groups || []).sort((a, b) => (a.order || 0) - (b.order || 0)); S.learn = learn || { done: {} }; S.learn.done = S.learn.done || {};
     S.quiz = quiz || {}; S.fav = fav || {}; S.selfRef = selfRef || {}; S.aud = Object.fromEntries((aud || []).map(a => [a.id, a]));
     // 학급 설정·모둠 정보는 실시간으로 받기 (공연 진행, 감상 카드 열림 등)
     S.globalUnsub = [DB.watchDoc(P.cls(classId), d => { if (d) { S.cls = d; if (S.view === 'audience') renderAudience(); } }), DB.watchCol(P.groups(classId), gs => { S.groups = gs.sort((a, b) => (a.order || 0) - (b.order || 0)); if (S.view === 'hub') showHub(); else if (S.view === 'work' && S.onPick) showGroupPick(); else if (S.view === 'audience') renderAudience(); })];
     updSummary(); showHub();
-  } catch (e) { console.error(e); app().innerHTML = `<div class="join-bg"><div class="card center"><h3>연결에 실패했어요</h3><button class="btn pri" onclick="location.reload()">다시 시도</button></div></div>`; }
+  } catch (e) { console.error(e); app().innerHTML = `<div class="join-bg"><div class="card center"><h3>연결에 실패했어요</h3><p class="muted">${whyFail(e)}</p><button class="btn pri" onclick="location.reload()">다시 시도</button></div></div>`; }
 }
 function shell(active, inner) {
   const T = (id, l) => `<button class="navtab ${active === id ? 'on' : ''}" data-go="${id}">${l}</button>`;
@@ -807,14 +816,14 @@ function openWork(gid, ro = false, who = null) {
   const inner = `<div class="work"><div class="doc"><div class="doc-head"><span class="chip wine">🎭 ${esc(g.name || '')}</span><input class="inp" id="mTitle" placeholder="극본 제목" style="max-width:320px;font-family:var(--serif);font-size:20px;font-weight:700" ${ro ? 'readonly' : ''}><div class="grow"></div><div class="presence" id="presence"></div><span class="savest" id="wSave">불러오는 중</span>${ro ? '<span class="chip gray">읽기 전용</span>' : '<button class="btn sm" id="wUndo" title="내가 한 작업 되돌리기">↶ 실행 취소</button>'}</div>
     <div class="doc-body"><div class="meta-grid"><div><label class="lab">📌 공연할 장면</label><select class="inp" id="mScene" ${ro ? 'disabled' : ''}><option value="">— 골라요 —</option>${['1장', '2장', '3장', '5장', '앞이야기를 새로 꾸미기', '기타(직접 구성)'].map(s => `<option>${s}</option>`).join('')}</select><input class="inp mt" id="mSceneNote" placeholder="장면 설명 (예: 윌버가 오해해서 도망치는 장면)" ${ro ? 'readonly' : ''}></div>
       <div><label class="lab">🏠 장소 및 배경 (해설)</label><textarea class="inp" id="mSetting" rows="3" placeholder="때: 어느 해 늦여름 아침 / 곳: 주커만 농장의 헛간 / 무대: …" ${ro ? 'readonly' : ''}></textarea></div>
-      <div><label class="lab">👥 등장인물</label><div id="mChars" class="row wrap"></div>${ro ? '' : '<div class="row mt"><input class="inp" id="mCharIn" placeholder="인물 이름 (예: 윌버)"><button class="btn sm" id="mCharAdd">추가</button></div>'}</div>
+      <div><label class="lab">👥 등장인물</label><div id="mChars" class="row wrap"></div>${ro ? '' : '<div class="row mt"><input class="inp" id="mCharIn" placeholder="예: 윌버, 새로 만든 인물"><button class="btn sm" id="mCharAdd">추가</button></div>'}</div>
       <div><label class="lab">🧺 소품 목록</label><div id="mProps" class="col" style="gap:4px"></div>${ro ? '' : '<div class="row mt"><input class="inp" id="mPropIn" placeholder="소품 (예: 여물통)"><button class="btn sm" id="mPropAdd">추가</button></div>'}</div></div>
       <div class="row" style="margin:4px 0 8px"><b class="serif" style="font-size:19px" class="grow">📜 대본</b><span class="small muted" style="margin-left:8px">대사는 <b style="color:var(--wine)">인물: 말</b>, 지문은 <b style="color:var(--sky)">(행동·표정·말투)</b>, 해설은 <b style="color:#8a6a1a">때·곳·무대</b></span></div>
       <div id="lines"></div>
       ${ro ? '' : `<div class="addbar"><select class="inp" id="addWho" style="max-width:170px"></select><button class="btn pri sm" data-add="line">＋ 대사</button><button class="btn sm" data-add="dir" style="color:var(--sky)">＋ 지문</button><button class="btn sm" data-add="nar" style="color:#8a6a1a">＋ 해설</button><button class="btn sm" data-add="scene">＋ 장면 나누기</button></div>`}
       <div class="row mt"><label class="lab" style="margin:0">준비 상태</label><select class="inp" id="mStatus" style="max-width:200px" ${ro ? 'disabled' : ''}>${['초안 작성 중', '수정 중', '연습 중', '최종 완성'].map(s => `<option>${s}</option>`).join('')}</select>${''}</div>
       <div id="tNote" class="mt"></div></div></div>
-    <div class="side-panel"><div class="panel"><h4>🎭 역할 분담</h4><div id="pRoles"></div></div><div class="panel"><h4>✅ 모둠 할 일</h4><div id="pTasks"></div></div><div class="panel"><h4>📝 작업 기록</h4><div id="pHist" style="max-height:260px;overflow:auto"></div></div></div></div>`;
+    <div class="side-panel"><div class="panel"><h4>🎭 역할 분담</h4><div id="pRoles"></div></div><div class="panel"><h4>✅ 모둠 할 일</h4><div id="pTasks"></div></div><div class="panel"><h4>📝 작업 기록</h4><button class="btn xs" id="histBtn">기록 보기</button><div id="pHist" style="max-height:260px;overflow:auto"></div></div></div></div>`;
   if (teacherMode) host.innerHTML = inner; else { app().innerHTML = shell('work', `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-go="work">← 모둠 목록</button><h2 style="margin:0">OUR STAGE. 우리 모둠의 극본 작업실</h2></div>${inner}`); bindNav(); }
   bindWorkMeta();
   const c = S.classId || T.cid;
@@ -822,19 +831,19 @@ function openWork(gid, ro = false, who = null) {
     DB.watchDoc(P.script(c, gid), d => { W.meta = d || {}; renderMeta(); if (!document.activeElement?.matches?.('[data-rc]')) renderRoles(); }),
     DB.watchCol(P.lines(c, gid), ls => { W.lines = ls; renderLines(); setWSave('ok', '실시간 연결됨'); }),
     DB.watchCol(P.roles(c, gid), rs => { W.roles = Object.fromEntries(rs.map(r => [r.id, r])); renderRoles(); }),
-    DB.watchDoc(P.tasks(c, gid), d => { W.tasks = d?.items || {}; renderTasks(); }),
-    DB.watchCol(P.contrib(c, gid), cs => { W.contrib = cs.sort((a, b) => b.at - a.at); renderHist(); })
+    DB.watchDoc(P.tasks(c, gid), d => { W.tasks = d?.items || {}; renderTasks(); })
   ];
+  W.contrib = []; const hb = $('#histBtn'); if (hb) hb.onclick = async () => { hb.disabled = true; try { W.contrib = (await DB.list(P.contrib(c, gid))).sort((a, b) => b.at - a.at); renderHist(); hb.textContent = '새로 불러오기'; } catch (e) { toast('기록을 불러오지 못했어요', 'err'); } hb.disabled = false; };
   S.unsub.push(...W.unsub);
-  if (!ro) { const ping = () => DB.set(P.group(c, gid) + '/presence/' + W.who, { no: W.who, at: Date.now() }).catch(() => { }); ping(); const iv = setInterval(ping, 20000); S.unsub.push(() => clearInterval(iv)); }
-  S.unsub.push(DB.watchCol(P.group(c, gid) + '/presence', ps => { const now = Date.now(); const on = ps.filter(p => now - p.at < 60000).map(p => p.no); const el = $('#presence'); if (el) el.innerHTML = on.map(n => `<span>● ${n === '교사' ? '선생님' : n + '번'}</span>`).join(''); }));
+  if (!ro) { const ping = () => DB.set(P.group(c, gid) + '/presence/' + W.who, { no: W.who, at: Date.now() }).catch(() => { }); ping(); const iv = setInterval(() => { if (document.visibilityState === 'visible') ping(); }, 90000); S.unsub.push(() => clearInterval(iv)); }
+  S.unsub.push(DB.watchCol(P.group(c, gid) + '/presence', ps => { const now = Date.now(); const on = ps.filter(p => now - p.at < 200000).map(p => p.no); const el = $('#presence'); if (el) el.innerHTML = on.map(n => `<span>● ${n === '교사' ? '선생님' : n + '번'}</span>`).join(''); }));
 }
 function setWSave(cls, t) { const s = $('#wSave'); if (s) { s.className = 'savest ' + cls; s.textContent = t; } }
 const wPath = () => ({ c: S.classId || T.cid, g: W.gid });
 function saveMeta(patch, label) { const { c, g } = wPath(); setWSave('ing', '저장 중…'); DB.set(P.script(c, g), { ...patch, updatedAt: Date.now(), updatedBy: W.who }).then(() => setWSave('ok', '저장됨 ' + fmtTime(Date.now()).split(' ')[1])).catch(e => setWSave('', '저장 실패')); if (label) logContrib('meta', { field: label, after: (v => typeof v === 'object' && v ? Object.values(v).map(x => typeof x === 'object' && x ? (x.name || (x.del ? '삭제' : x.ready != null ? (x.ready ? '준비됨' : '준비 안 됨') : '')) : String(x)).join(', ') : String(v ?? ''))(Object.values(patch)[0]).slice(0, 80) }); }
 function bindWorkMeta() {
   if (W.ro) return;
-  const deb = {}; const bindIn = (id, key, label) => { const el = $('#' + id); el.oninput = () => { el.dataset.dirty = '1'; clearTimeout(deb[key]); deb[key] = setTimeout(() => saveMeta({ [key]: el.value }), 700); }; el.onblur = () => { if (el.dataset.dirty) { el.dataset.dirty = ''; logContrib('meta', { field: label, after: el.value.slice(0, 80) }); } }; };
+  const deb = {}; const bindIn = (id, key, label) => { const el = $('#' + id); el.oninput = () => { el.dataset.dirty = '1'; clearTimeout(deb[key]); deb[key] = setTimeout(() => saveMeta({ [key]: el.value }), 2500); }; el.onblur = () => { if (el.dataset.dirty) { el.dataset.dirty = ''; logContrib('meta', { field: label, after: el.value.slice(0, 80) }); } }; };
   bindIn('mTitle', 'title', '극본 제목'); bindIn('mSceneNote', 'sceneNote', '장면 설명'); bindIn('mSetting', 'setting', '장소 및 배경');
   $('#mScene').onchange = e => { saveMeta({ scene: e.target.value }, '공연할 장면'); const { c, g } = wPath(); DB.set(P.group(c, g), { scene: e.target.value }).catch(() => { }); };
   $('#mStatus').onchange = e => saveMeta({ status: e.target.value }, '준비 상태');
@@ -843,13 +852,20 @@ function bindWorkMeta() {
   $$('[data-add]').forEach(b => b.onclick = () => addLine(b.dataset.add));
   $('#wUndo').onclick = undoWork;
 }
+// 말하는 인물 목록에서 바로 새 인물 만들기 (작품에 없는 인물도 자유롭게)
+async function newChar() {
+  let name = ''; const ok = await modal({ title: '👤 새 인물 만들기', body: '<label class="lab">인물 이름</label><input class="inp" id="ncIn" maxlength="20" placeholder="예: 호기심 많은 고양이, 마을 기자"><p class="small muted">작품에 없는 인물도 만들 수 있어요. 이야기의 흐름과 어울리게 만들어 보세요.</p>', actions: [{ label: '취소', value: null }, { label: '만들기', cls: 'pri', value: 1 }], onOpen: bg => { const i = $('#ncIn', bg); i.oninput = () => name = i.value.trim(); setTimeout(() => i.focus(), 50); } });
+  if (!ok || !name) return ''; if (name === '해설자' || liveChars().some(c => c.name === name)) return name;
+  const id = 'c' + rid(5), at = Date.now(); W.meta = { ...W.meta, chars: { ...(W.meta.chars || {}), [id]: { name, at } } }; renderMeta(); saveMeta({ chars: { [id]: { name, at } } }, '등장인물 추가'); toast(`'${name}' 인물을 만들었어요`, 'ok'); return name;
+}
+const NEW_OPT = '<option value="__new">＋ 새 인물 만들기…</option>';
 const liveChars = () => Object.entries(W.meta.chars || {}).filter(([, v]) => !v.del).map(([id, v]) => ({ id, ...v }));
 function renderMeta() {
   const m = W.meta; const setv = (id, v) => { const el = $('#' + id); if (el && document.activeElement !== el && !el.dataset.dirty) el.value = v ?? ''; };
   setv('mTitle', m.title); setv('mSceneNote', m.sceneNote); setv('mSetting', m.setting); setv('mScene', m.scene || W.group?.scene || ''); setv('mStatus', m.status || '초안 작성 중');
   const ch = $('#mChars'); if (ch) { ch.innerHTML = liveChars().map(c => `<span class="chip wine">${esc(c.name)}${W.ro ? '' : ` <button class="btn xs ghost" data-delc="${c.id}" style="min-height:20px;padding:0 4px">✕</button>`}</span>`).join('') || '<span class="small muted">아직 없어요</span>'; $$('[data-delc]', ch).forEach(b => b.onclick = () => saveMeta({ chars: { [b.dataset.delc]: { del: true } } }, '등장인물 삭제')); }
   const pr = $('#mProps'); if (pr) { const props = Object.entries(m.props || {}).filter(([, v]) => !v.del); pr.innerHTML = props.map(([id, p]) => `<label class="todo"><input type="checkbox" data-pr="${id}" ${p.ready ? 'checked' : ''} ${W.ro ? 'disabled' : ''}><span>${esc(p.name)}</span><span class="owner">${p.by ? p.by + (p.by === '교사' ? '' : '번') : ''}</span>${W.ro ? '' : `<button class="btn xs ghost" data-delp="${id}">✕</button>`}</label>`).join('') || '<span class="small muted">아직 없어요</span>'; $$('[data-pr]', pr).forEach(c => c.onchange = () => saveMeta({ props: { [c.dataset.pr]: { ready: c.checked } } }, '소품 준비')); $$('[data-delp]', pr).forEach(b => b.onclick = () => saveMeta({ props: { [b.dataset.delp]: { del: true } } }, '소품 삭제')); }
-  const aw = $('#addWho'); if (aw) { const cur = aw.value; aw.innerHTML = `<option value="">말하는 인물</option>${liveChars().map(c => `<option>${esc(c.name)}</option>`).join('')}<option>해설자</option>`; aw.value = cur; }
+  const aw = $('#addWho'); if (aw) { const cur = aw.value; aw.innerHTML = `<option value="">말하는 인물</option>${liveChars().map(c => `<option>${esc(c.name)}</option>`).join('')}<option>해설자</option>${NEW_OPT}`; aw.value = cur === '__new' ? '' : cur; aw.onchange = async () => { if (aw.value !== '__new') return; aw.value = ''; const n = await newChar(); if (n) $('#addWho').value = n; }; }
   const tn = $('#tNote'); if (tn) tn.innerHTML = m.teacherNote ? `<div class="warnbox">👩‍🏫 <b>선생님 피드백</b><br>${nl2br(m.teacherNote)}</div>` : '';
   renderLines();
 }
@@ -859,7 +875,7 @@ function lineRow(l) {
   const who = [l.author && `작성 ${l.author}${l.author === '교사' ? '' : '번'}`, l.editedBy && l.editedBy !== l.author && `수정 ${l.editedBy}${l.editedBy === '교사' ? '' : '번'}`].filter(Boolean).join('<br>');
   const acts = W.ro ? '' : `<div class="acts"><button data-mv="-1" title="위로">↑</button><button data-mv="1" title="아래로">↓</button><button data-ins="line" title="아래에 대사 추가">＋대사</button><button data-ins="dir" title="아래에 지문 추가">＋지문</button><button data-del title="삭제">🗑</button></div>`;
   if (l.type === 'scene') return `<div class="ln scene" data-id="${l.id}"><div class="gr">≡</div><input value="${esc(l.text || '')}" placeholder="장면 이름 (예: 1장 — 헛간의 아침)" ${W.ro ? 'readonly' : ''}><div class="who">${other ? `✏️ ${l.editing.no}번 편집 중` : who}</div>${acts}</div>`;
-  const tag = l.type === 'dir' ? '<div class="tag">지문</div>' : l.type === 'nar' ? '<div class="tag" style="color:#8a6a1a">해설</div>' : `<select ${W.ro ? 'disabled' : ''}><option value="">인물 선택</option>${[...new Set([...liveChars().map(c => c.name), '해설자', l.speaker].filter(Boolean))].map(n => `<option ${n === l.speaker ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  const tag = l.type === 'dir' ? '<div class="tag">지문</div>' : l.type === 'nar' ? '<div class="tag" style="color:#8a6a1a">해설</div>' : `<select ${W.ro ? 'disabled' : ''}><option value="">인물 선택</option>${[...new Set([...liveChars().map(c => c.name), '해설자', l.speaker].filter(Boolean))].map(n => `<option ${n === l.speaker ? 'selected' : ''}>${esc(n)}</option>`).join('')}${NEW_OPT}</select>`;
   return `<div class="ln ${l.type} ${other ? 'editing-other' : ''}" data-id="${l.id}"><div class="gr">≡</div>${tag}<textarea rows="1" placeholder="${l.type === 'dir' ? '(인물의 행동, 표정, 몸짓이나 장면의 변화)' : l.type === 'nar' ? '때, 곳, 무대 배경, 장면 설명' : '대사를 써요'}" ${W.ro ? 'readonly' : ''}>${esc(l.text || '')}</textarea><div class="who">${other ? `✏️ ${l.editing.no}${l.editing.no === '교사' ? '' : '번'} 편집 중` : who}</div>${acts}</div>`;
 }
 function autoGrow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
@@ -886,10 +902,13 @@ function renderLines() {
 function bindLine(el) {
   if (W.ro) return; const id = el.dataset.id; const { c, g } = wPath(); const path = `${P.lines(c, g)}/${id}`;
   const inp = $('textarea,input', el), sel = $('select', el); let startText = null, timer = null;
-  inp.onfocus = () => { const l = W.lines.find(x => x.id === id); startText = l?.text || ''; DB.set(path, { editing: { no: W.who, at: Date.now() } }).catch(() => { }); };
-  inp.oninput = () => { if (inp.tagName === 'TEXTAREA') autoGrow(inp); setWSave('ing', '저장 중…'); clearTimeout(timer); timer = setTimeout(() => DB.set(path, { text: inp.value, editedBy: W.who, updatedAt: Date.now(), editing: { no: W.who, at: Date.now() } }).then(() => setWSave('ok', '저장됨 ' + fmtTime(Date.now()).split(' ')[1])).catch(() => setWSave('', '저장 실패')), 500); };
-  inp.onblur = () => { clearTimeout(timer); const v = inp.value; DB.set(path, { text: v, editedBy: v !== startText ? W.who : (W.lines.find(x => x.id === id)?.editedBy || null), updatedAt: Date.now(), editing: null }).catch(() => { }); if (startText !== null && v !== startText) { W.undo.push({ kind: 'edit', id, before: startText }); logContrib('edit', { lineId: id, type: W.lines.find(x => x.id === id)?.type, before: startText.slice(0, 80), after: v.slice(0, 80) }); } };
-  if (sel) sel.onchange = () => { const before = W.lines.find(x => x.id === id)?.speaker || ''; DB.set(path, { speaker: sel.value, editedBy: W.who, updatedAt: Date.now() }); W.undo.push({ kind: 'speaker', id, before }); logContrib('speaker', { lineId: id, before, after: sel.value }); };
+  // 타자를 2.5초 멈추거나 8초가 지나면 저장하고, 칸을 벗어나면 바로 저장해요 (하루 무료 사용량 절약)
+  let sent = null, since = 0, marked = false;
+  const push = () => { clearTimeout(timer); timer = null; since = 0; if (inp.value === sent) return; sent = inp.value; marked = true; DB.set(path, { text: sent, editedBy: W.who, updatedAt: Date.now(), editing: { no: W.who, at: Date.now() } }).then(() => setWSave('ok', '저장됨 ' + fmtTime(Date.now()).split(' ')[1])).catch(() => setWSave('', '저장 실패')); };
+  inp.onfocus = () => { const l = W.lines.find(x => x.id === id); startText = l?.text || ''; sent = inp.value; if (startText) { marked = true; DB.set(path, { editing: { no: W.who, at: Date.now() } }).catch(() => { }); } };
+  inp.oninput = () => { if (inp.tagName === 'TEXTAREA') autoGrow(inp); setWSave('ing', '저장 중…'); const now = Date.now(); if (!since) since = now; clearTimeout(timer); timer = setTimeout(push, Math.max(200, Math.min(2500, 8000 - (now - since)))); };
+  inp.onblur = () => { clearTimeout(timer); timer = null; since = 0; const v = inp.value; if (v !== sent || marked) { const d = { editing: null, updatedAt: Date.now() }; if (v !== sent) { d.text = v; d.editedBy = W.who; } sent = v; marked = false; DB.set(path, d).then(() => setWSave('ok', '저장됨 ' + fmtTime(Date.now()).split(' ')[1])).catch(() => setWSave('', '저장 실패')); } if (startText !== null && v !== startText) { W.undo.push({ kind: 'edit', id, before: startText }); logContrib('edit', { lineId: id, type: W.lines.find(x => x.id === id)?.type, before: startText.slice(0, 80), after: v.slice(0, 80) }); startText = v; } };
+  if (sel) sel.onchange = async () => { const before = W.lines.find(x => x.id === id)?.speaker || ''; let who = sel.value; if (who === '__new') { sel.value = before; who = await newChar(); if (!who) return; } DB.set(path, { speaker: who, editedBy: W.who, updatedAt: Date.now() }); W.undo.push({ kind: 'speaker', id, before }); logContrib('speaker', { lineId: id, before, after: who }); };
   $$('[data-mv]', el).forEach(b => b.onclick = () => moveLine(id, +b.dataset.mv));
   $$('[data-ins]', el).forEach(b => b.onclick = () => addLine(b.dataset.ins, id));
   const d = $('[data-del]', el); if (d) d.onclick = async () => { const l = W.lines.find(x => x.id === id); if ((l.text || '').trim() && !await confirmBox('줄 삭제', '이 줄을 지울까요? (실행 취소로 되돌릴 수 있어요)', '삭제', 'coral')) return; DB.set(path, { deleted: true, deletedBy: W.who, updatedAt: Date.now() }); W.undo.push({ kind: 'delete', id }); logContrib('delete', { lineId: id, type: l.type, before: (l.speaker ? l.speaker + ': ' : '') + (l.text || '').slice(0, 80) }); };
@@ -986,6 +1005,8 @@ async function showSelf() {
   $$('textarea[id^=sq_]').forEach(t => t.oninput = save);
   $('#sSubmit').onclick = async () => { save.flush(); const miss = SELF_Q.filter(([k]) => !$('#sq_' + k).value.trim()); if (miss.length > 2) return toast('질문에 더 답해 주세요', 'err'); await DB.set(P.selfRef(S.classId, S.no), { submitted: true, submittedAt: Date.now() }); S.selfRef.submitted = true; updSummary(); toast('제출했어요. 멋진 공연이었어요! 👏', 'ok'); showHub(); };
 }
+
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { const a = document.activeElement; if (a?.closest?.('.ln')) a.blur(); } });
 
 /* ---------- 차시별 수업 운영 안내 (교사용) ---------- */
 const LESSON_GUIDE = [
