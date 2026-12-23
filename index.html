@@ -177,9 +177,12 @@ table.cmp td:first-child{font-weight:800;background:#faf5ea;white-space:nowrap}
 .ln.nar textarea{background:rgba(201,162,75,.1)}
 .ln.scene{grid-template-columns:26px 1fr 96px}
 .ln.scene input{font-family:var(--serif);font-size:20px;font-weight:700;border:0;border-bottom:2px solid var(--gold);background:transparent;padding:6px 4px;outline:none;width:100%}
+.ln .mic{border:1.5px solid var(--line2);background:#fff;border-radius:999px;min-width:44px;min-height:36px;padding:4px 10px;font-size:15px;cursor:pointer;margin-bottom:2px;white-space:nowrap}
+.ln.listening{background:#fdecec;box-shadow:0 0 0 2px var(--wine3)}
+.ln.listening .mic{background:var(--wine);color:#fff;font-weight:800;font-size:13px}
 .ln .tag{font-weight:800;font-size:13px;padding-top:10px;color:var(--wine)}
 .ln .who{font-size:11px;color:var(--muted);padding-top:4px;line-height:1.3;text-align:right}
-.ln .acts{display:none;gap:2px;position:absolute;right:4px;top:-14px;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:2px;z-index:3}
+.ln .acts{display:none;gap:2px;position:absolute;right:106px;top:-16px;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:2px;z-index:3}
 .ln:hover .acts,.ln:focus-within .acts{display:flex}
 .ln .acts button{padding:4px 7px;font-size:13px;border-radius:6px}
 .ln .acts button:hover{background:var(--gold3)}
@@ -635,7 +638,7 @@ function shell(active, inner) {
   return `<div class="s-top"><div class="logo">🎭 STORY TO STAGE</div><div class="grow"></div>${T('hub', '🏠 홈')}${T('lesson', '📖 극본 교실')}${T('quiz', '✅ 퀴즈')}${T('fav', '💭 나의 장면')}${T('work', '✍️ 극본 작업실')}${T('rehearsal', '🎬 리허설')}${T('audience', '🎟️ 감상')}${T('self', '🪞 성찰')}<span class="me">${esc(S.no)}번</span></div><div class="s-main">${inner}</div>`;
 }
 function bindNav() { $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go)); }
-function go(v, arg) { clearWatch(); S.view = v; ({ hub: showHub, lesson: () => showLesson(arg), quiz: () => showQuizMenu(), fav: showFav, work: showGroupPick, rehearsal: showRehearsal, audience: showAudience, self: showSelf })[v](); }
+function go(v, arg) { stopVoice(); clearWatch(); S.view = v; ({ hub: showHub, lesson: () => showLesson(arg), quiz: () => showQuizMenu(), fav: showFav, work: showGroupPick, rehearsal: showRehearsal, audience: showAudience, self: showSelf })[v](); }
 
 /* ---------- 홈 ---------- */
 function showHub() {
@@ -809,6 +812,7 @@ function showGroupPick() {
 const W = { gid: null, ro: false, meta: {}, lines: [], roles: {}, tasks: {}, contrib: [], undo: [], who: null, tab: 'script' };
 function logContrib(action, detail = {}) { if (W.ro) return; DB.add(P.contrib(S.classId, W.gid), { no: W.who, action, ...detail, at: Date.now() }).catch(() => { }); }
 function openWork(gid, ro = false, who = null) {
+  stopVoice();
   S.onPick = false; clearWatch(); Object.assign(W, { gid, ro, meta: {}, lines: [], roles: {}, tasks: {}, contrib: [], undo: [], who: who || S.no, tab: W.tab || 'script' });
   const g = (S.groups || []).find(x => x.id === gid) || (T.groups || []).find(x => x.id === gid) || {};
   W.group = g; const teacherMode = !!who;
@@ -818,9 +822,9 @@ function openWork(gid, ro = false, who = null) {
       <div><label class="lab">🏠 장소 및 배경 (해설)</label><textarea class="inp" id="mSetting" rows="3" placeholder="때: 어느 해 늦여름 아침 / 곳: 주커만 농장의 헛간 / 무대: …" ${ro ? 'readonly' : ''}></textarea></div>
       <div><label class="lab">👥 등장인물</label><div id="mChars" class="row wrap"></div>${ro ? '' : '<div class="row mt"><input class="inp" id="mCharIn" placeholder="예: 윌버, 새로 만든 인물"><button class="btn sm" id="mCharAdd">추가</button></div>'}</div>
       <div><label class="lab">🧺 소품 목록</label><div id="mProps" class="col" style="gap:4px"></div>${ro ? '' : '<div class="row mt"><input class="inp" id="mPropIn" placeholder="소품 (예: 여물통)"><button class="btn sm" id="mPropAdd">추가</button></div>'}</div></div>
-      <div class="row" style="margin:4px 0 8px"><b class="serif" style="font-size:19px" class="grow">📜 대본</b><span class="small muted" style="margin-left:8px">대사는 <b style="color:var(--wine)">인물: 말</b>, 지문은 <b style="color:var(--sky)">(행동·표정·말투)</b>, 해설은 <b style="color:#8a6a1a">때·곳·무대</b></span></div>
+      <div class="row" style="margin:4px 0 8px"><b class="serif" style="font-size:19px" class="grow">📜 대본</b>${ro ? '' : '<button class="btn sm" id="mLoad" style="margin-left:8px;display:none">📥 교과서 대본 불러오기</button>'}<span class="small muted" style="margin-left:8px">대사는 <b style="color:var(--wine)">인물: 말</b>, 지문은 <b style="color:var(--sky)">(행동·표정·말투)</b>, 해설은 <b style="color:#8a6a1a">때·곳·무대</b></span></div>
       <div id="lines"></div>
-      ${ro ? '' : `<div class="addbar"><select class="inp" id="addWho" style="max-width:170px"></select><button class="btn pri sm" data-add="line">＋ 대사</button><button class="btn sm" data-add="dir" style="color:var(--sky)">＋ 지문</button><button class="btn sm" data-add="nar" style="color:#8a6a1a">＋ 해설</button><button class="btn sm" data-add="scene">＋ 장면 나누기</button></div>`}
+      ${ro ? '' : `<div class="addbar"><select class="inp" id="addWho" style="max-width:170px"></select><button class="btn pri sm" data-add="line">＋ 대사</button><button class="btn sm" data-add="dir" style="color:var(--sky)">＋ 지문</button><button class="btn sm" data-add="nar" style="color:#8a6a1a">＋ 해설</button><button class="btn sm" data-add="scene">＋ 장면 나누기</button><button class="btn sm sage" id="addVoice">🎤 말로 대사 쓰기</button></div>`}
       <div class="row mt"><label class="lab" style="margin:0">준비 상태</label><select class="inp" id="mStatus" style="max-width:200px" ${ro ? 'disabled' : ''}>${['초안 작성 중', '수정 중', '연습 중', '최종 완성'].map(s => `<option>${s}</option>`).join('')}</select>${''}</div>
       <div id="tNote" class="mt"></div></div></div>
     <div class="side-panel"><div class="panel"><h4>🎭 역할 분담</h4><div id="pRoles"></div></div><div class="panel"><h4>✅ 모둠 할 일</h4><div id="pTasks"></div></div><div class="panel"><h4>📝 작업 기록</h4><button class="btn xs" id="histBtn">기록 보기</button><div id="pHist" style="max-height:260px;overflow:auto"></div></div></div></div>`;
@@ -845,12 +849,13 @@ function bindWorkMeta() {
   if (W.ro) return;
   const deb = {}; const bindIn = (id, key, label) => { const el = $('#' + id); el.oninput = () => { el.dataset.dirty = '1'; clearTimeout(deb[key]); deb[key] = setTimeout(() => saveMeta({ [key]: el.value }), 2500); }; el.onblur = () => { if (el.dataset.dirty) { el.dataset.dirty = ''; logContrib('meta', { field: label, after: el.value.slice(0, 80) }); } }; };
   bindIn('mTitle', 'title', '극본 제목'); bindIn('mSceneNote', 'sceneNote', '장면 설명'); bindIn('mSetting', 'setting', '장소 및 배경');
-  $('#mScene').onchange = e => { saveMeta({ scene: e.target.value }, '공연할 장면'); const { c, g } = wPath(); DB.set(P.group(c, g), { scene: e.target.value }).catch(() => { }); };
+  $('#mScene').onchange = e => { saveMeta({ scene: e.target.value }, '공연할 장면'); const { c, g } = wPath(); DB.set(P.group(c, g), { scene: e.target.value }).catch(() => { }); if (baseActs()[e.target.value] && !baseLoaded(e.target.value)) openLoad(e.target.value); };
   $('#mStatus').onchange = e => saveMeta({ status: e.target.value }, '준비 상태');
   $('#mCharAdd').onclick = () => { const v = $('#mCharIn').value.trim(); if (!v) return; const id = 'c' + rid(5); saveMeta({ chars: { [id]: { name: v, at: Date.now() } } }, '등장인물 추가'); $('#mCharIn').value = ''; };
   $('#mPropAdd').onclick = () => { const v = $('#mPropIn').value.trim(); if (!v) return; const id = 'p' + rid(5); saveMeta({ props: { [id]: { name: v, by: W.who, ready: false, at: Date.now() } } }, '소품 추가'); $('#mPropIn').value = ''; };
   $$('[data-add]').forEach(b => b.onclick = () => addLine(b.dataset.add));
-  $('#wUndo').onclick = undoWork;
+  $('#wUndo').onclick = undoWork; $('#mLoad').onclick = () => openLoad();
+  $('#addVoice').onclick = () => { if (!voiceOk()) return voiceHelp(); const id = addLine('line', null, true); startVoice(id); };
 }
 // 말하는 인물 목록에서 바로 새 인물 만들기 (작품에 없는 인물도 자유롭게)
 async function newChar() {
@@ -865,6 +870,7 @@ function renderMeta() {
   setv('mTitle', m.title); setv('mSceneNote', m.sceneNote); setv('mSetting', m.setting); setv('mScene', m.scene || W.group?.scene || ''); setv('mStatus', m.status || '초안 작성 중');
   const ch = $('#mChars'); if (ch) { ch.innerHTML = liveChars().map(c => `<span class="chip wine">${esc(c.name)}${W.ro ? '' : ` <button class="btn xs ghost" data-delc="${c.id}" style="min-height:20px;padding:0 4px">✕</button>`}</span>`).join('') || '<span class="small muted">아직 없어요</span>'; $$('[data-delc]', ch).forEach(b => b.onclick = () => saveMeta({ chars: { [b.dataset.delc]: { del: true } } }, '등장인물 삭제')); }
   const pr = $('#mProps'); if (pr) { const props = Object.entries(m.props || {}).filter(([, v]) => !v.del); pr.innerHTML = props.map(([id, p]) => `<label class="todo"><input type="checkbox" data-pr="${id}" ${p.ready ? 'checked' : ''} ${W.ro ? 'disabled' : ''}><span>${esc(p.name)}</span><span class="owner">${p.by ? p.by + (p.by === '교사' ? '' : '번') : ''}</span>${W.ro ? '' : `<button class="btn xs ghost" data-delp="${id}">✕</button>`}</label>`).join('') || '<span class="small muted">아직 없어요</span>'; $$('[data-pr]', pr).forEach(c => c.onchange = () => saveMeta({ props: { [c.dataset.pr]: { ready: c.checked } } }, '소품 준비')); $$('[data-delp]', pr).forEach(b => b.onclick = () => saveMeta({ props: { [b.dataset.delp]: { del: true } } }, '소품 삭제')); }
+  const lb = $('#mLoad'); if (lb) lb.style.display = Object.keys(baseActs()).length ? '' : 'none';
   const aw = $('#addWho'); if (aw) { const cur = aw.value; aw.innerHTML = `<option value="">말하는 인물</option>${liveChars().map(c => `<option>${esc(c.name)}</option>`).join('')}<option>해설자</option>${NEW_OPT}`; aw.value = cur === '__new' ? '' : cur; aw.onchange = async () => { if (aw.value !== '__new') return; aw.value = ''; const n = await newChar(); if (n) $('#addWho').value = n; }; }
   const tn = $('#tNote'); if (tn) tn.innerHTML = m.teacherNote ? `<div class="warnbox">👩‍🏫 <b>선생님 피드백</b><br>${nl2br(m.teacherNote)}</div>` : '';
   renderLines();
@@ -872,11 +878,11 @@ function renderMeta() {
 const visLines = () => W.lines.filter(l => !l.deleted).sort((a, b) => (a.order || 0) - (b.order || 0));
 function lineRow(l) {
   const other = l.editing && l.editing.no !== W.who && Date.now() - (l.editing.at || 0) < 45000;
-  const who = [l.author && `작성 ${l.author}${l.author === '교사' ? '' : '번'}`, l.editedBy && l.editedBy !== l.author && `수정 ${l.editedBy}${l.editedBy === '교사' ? '' : '번'}`].filter(Boolean).join('<br>');
+  const who = [l.author && (l.author === '교과서' ? '교과서 원문' : `작성 ${l.author}${l.author === '교사' ? '' : '번'}`), l.editedBy && l.editedBy !== l.author && `수정 ${l.editedBy}${l.editedBy === '교사' ? '' : '번'}`].filter(Boolean).join('<br>');
   const acts = W.ro ? '' : `<div class="acts"><button data-mv="-1" title="위로">↑</button><button data-mv="1" title="아래로">↓</button><button data-ins="line" title="아래에 대사 추가">＋대사</button><button data-ins="dir" title="아래에 지문 추가">＋지문</button><button data-del title="삭제">🗑</button></div>`;
   if (l.type === 'scene') return `<div class="ln scene" data-id="${l.id}"><div class="gr">≡</div><input value="${esc(l.text || '')}" placeholder="장면 이름 (예: 1장 — 헛간의 아침)" ${W.ro ? 'readonly' : ''}><div class="who">${other ? `✏️ ${l.editing.no}번 편집 중` : who}</div>${acts}</div>`;
   const tag = l.type === 'dir' ? '<div class="tag">지문</div>' : l.type === 'nar' ? '<div class="tag" style="color:#8a6a1a">해설</div>' : `<select ${W.ro ? 'disabled' : ''}><option value="">인물 선택</option>${[...new Set([...liveChars().map(c => c.name), '해설자', l.speaker].filter(Boolean))].map(n => `<option ${n === l.speaker ? 'selected' : ''}>${esc(n)}</option>`).join('')}${NEW_OPT}</select>`;
-  return `<div class="ln ${l.type} ${other ? 'editing-other' : ''}" data-id="${l.id}"><div class="gr">≡</div>${tag}<textarea rows="1" placeholder="${l.type === 'dir' ? '(인물의 행동, 표정, 몸짓이나 장면의 변화)' : l.type === 'nar' ? '때, 곳, 무대 배경, 장면 설명' : '대사를 써요'}" ${W.ro ? 'readonly' : ''}>${esc(l.text || '')}</textarea><div class="who">${other ? `✏️ ${l.editing.no}${l.editing.no === '교사' ? '' : '번'} 편집 중` : who}</div>${acts}</div>`;
+  return `<div class="ln ${l.type} ${other ? 'editing-other' : ''}" data-id="${l.id}"><div class="gr">≡</div>${tag}<textarea rows="1" placeholder="${l.type === 'dir' ? '(인물의 행동, 표정, 몸짓이나 장면의 변화)' : l.type === 'nar' ? '때, 곳, 무대 배경, 장면 설명' : '대사를 써요'}" ${W.ro ? 'readonly' : ''}>${esc(l.text || '')}</textarea><div class="who">${W.ro ? '' : `<button class="mic" data-mic title="말로 쓰기">🎤</button>`}<div>${other ? `✏️ ${l.editing.no}${l.editing.no === '교사' ? '' : '번'} 편집 중` : who}</div></div>${acts}</div>`;
 }
 function autoGrow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
 function renderLines() {
@@ -887,6 +893,7 @@ function renderLines() {
     const focused = document.activeElement?.closest?.('.ln'); const fid = focused?.dataset.id; const fval = focused ? $('textarea,input', focused)?.value : null; const sel = fid ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     box.innerHTML = ls.map(lineRow).join(''); $$('.ln', box).forEach(bindLine); $$('textarea', box).forEach(autoGrow);
     if (fid) { const el = $(`.ln[data-id="${fid}"] textarea, .ln[data-id="${fid}"] input`, box); if (el) { el.value = fval; el.focus(); try { el.setSelectionRange(...sel); } catch (e) { } } }
+    if (W.voice) voicePaint();
     return;
   }
   // 줄별로 갱신 (내가 쓰고 있는 줄은 건드리지 않음)
@@ -894,7 +901,7 @@ function renderLines() {
   ls.forEach(l => {
     let el = existing.get(l.id);
     if (!el) { const t = document.createElement('div'); t.innerHTML = lineRow(l); el = t.firstElementChild; bindLine(el); }
-    else if (!el.contains(document.activeElement)) { const t = document.createElement('div'); t.innerHTML = lineRow(l); const nw = t.firstElementChild; if (nw.outerHTML !== el.outerHTML) { el.replaceWith(nw); bindLine(nw); el = nw; } }
+    else if (!el.contains(document.activeElement) && W.voice?.id !== l.id) { const t = document.createElement('div'); t.innerHTML = lineRow(l); const nw = t.firstElementChild; if (nw.outerHTML !== el.outerHTML) { el.replaceWith(nw); bindLine(nw); el = nw; } }
     if (prev ? prev.nextElementSibling !== el : box.firstElementChild !== el) { if (prev) prev.after(el); else box.prepend(el); }
     const ta = $('textarea', el); if (ta) autoGrow(ta); prev = el;
   });
@@ -909,11 +916,13 @@ function bindLine(el) {
   inp.oninput = () => { if (inp.tagName === 'TEXTAREA') autoGrow(inp); setWSave('ing', '저장 중…'); const now = Date.now(); if (!since) since = now; clearTimeout(timer); timer = setTimeout(push, Math.max(200, Math.min(2500, 8000 - (now - since)))); };
   inp.onblur = () => { clearTimeout(timer); timer = null; since = 0; const v = inp.value; if (v !== sent || marked) { const d = { editing: null, updatedAt: Date.now() }; if (v !== sent) { d.text = v; d.editedBy = W.who; } sent = v; marked = false; DB.set(path, d).then(() => setWSave('ok', '저장됨 ' + fmtTime(Date.now()).split(' ')[1])).catch(() => setWSave('', '저장 실패')); } if (startText !== null && v !== startText) { W.undo.push({ kind: 'edit', id, before: startText }); logContrib('edit', { lineId: id, type: W.lines.find(x => x.id === id)?.type, before: startText.slice(0, 80), after: v.slice(0, 80) }); startText = v; } };
   if (sel) sel.onchange = async () => { const before = W.lines.find(x => x.id === id)?.speaker || ''; let who = sel.value; if (who === '__new') { sel.value = before; who = await newChar(); if (!who) return; } DB.set(path, { speaker: who, editedBy: W.who, updatedAt: Date.now() }); W.undo.push({ kind: 'speaker', id, before }); logContrib('speaker', { lineId: id, before, after: who }); };
+  $$('button', el).forEach(b => b.onmousedown = e => e.preventDefault()); // 글 쓰던 칸이 닫히며 단추가 안 눌리는 일 막기
+  const mic = $('[data-mic]', el); if (mic) { let pos = null; mic.onpointerdown = () => { pos = document.activeElement === inp ? [inp.selectionStart, inp.selectionEnd] : null; }; mic.onclick = () => W.voice?.id === id ? stopVoice() : voiceOk() ? startVoice(id, pos) : voiceHelp(); }
   $$('[data-mv]', el).forEach(b => b.onclick = () => moveLine(id, +b.dataset.mv));
   $$('[data-ins]', el).forEach(b => b.onclick = () => addLine(b.dataset.ins, id));
   const d = $('[data-del]', el); if (d) d.onclick = async () => { const l = W.lines.find(x => x.id === id); if ((l.text || '').trim() && !await confirmBox('줄 삭제', '이 줄을 지울까요? (실행 취소로 되돌릴 수 있어요)', '삭제', 'coral')) return; DB.set(path, { deleted: true, deletedBy: W.who, updatedAt: Date.now() }); W.undo.push({ kind: 'delete', id }); logContrib('delete', { lineId: id, type: l.type, before: (l.speaker ? l.speaker + ': ' : '') + (l.text || '').slice(0, 80) }); };
 }
-function addLine(type, afterId = null) {
+function addLine(type, afterId = null, quiet = false) {
   const ls = visLines(); const { c, g } = wPath(); let order;
   if (afterId) { const i = ls.findIndex(l => l.id === afterId); const a = ls[i]?.order || 0, b = ls[i + 1]?.order; order = b != null ? (a + b) / 2 : a + 1000; } else order = (ls[ls.length - 1]?.order || 0) + 1000;
   const id = 'l' + Date.now().toString(36) + rid(4);
@@ -922,8 +931,74 @@ function addLine(type, afterId = null) {
   W.lines.push({ id, ...data }); renderLines();
   DB.set(`${P.lines(c, g)}/${id}`, data, false).catch(() => toast('추가하지 못했어요', 'err'));
   W.undo.push({ kind: 'add', id }); logContrib('add', { lineId: id, type, speaker });
-  setTimeout(() => { const el = $(`.ln[data-id="${id}"] textarea, .ln[data-id="${id}"] input`); if (el) el.focus(); }, 60);
+  if (!quiet) setTimeout(() => { const el = $(`.ln[data-id="${id}"] textarea, .ln[data-id="${id}"] input`); if (el) el.focus(); }, 60);
+  return id;
 }
+/* ---------- 교과서 대본 불러오기 ----------
+   대본 글은 이 파일에 들어 있지 않아요. 교사가 '교과서 대본' 메뉴에서 올린 글을 학급 자료에서 읽어요. */
+function parseBase(text) {
+  const info = [], acts = {}; let cur = null;
+  String(text || '').replace(/^\ufeff/, '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).forEach(x => {
+    const h = x.match(/^#\s*(.+)$/) || x.match(/^(\d장)$/); if (h) { cur = h[1].trim(); acts[cur] = acts[cur] || []; return; }
+    if (!cur) { info.push(x); return; }
+    if (/^\([^()]*\)$/.test(x)) return acts[cur].push({ type: 'dir', speaker: '', text: x.slice(1, -1).trim() });
+    const m = x.match(/^([^:：()]{1,14}?)\s*[:：]\s*(.+)$/);
+    if (m && m[1] === '해설') acts[cur].push({ type: 'nar', speaker: '', text: m[2] }); else if (m) acts[cur].push({ type: 'line', speaker: m[1].trim(), text: m[2] }); else acts[cur].push({ type: 'nar', speaker: '', text: x });
+  });
+  Object.keys(acts).forEach(k => { if (!acts[k].length) delete acts[k]; }); return { info: info.join(' / '), acts };
+}
+const baseParsed = () => { const t = (S.classId ? S.cls : T.cls)?.baseScript?.text || ''; if (baseParsed.t !== t) { baseParsed.t = t; baseParsed.v = parseBase(t); } return baseParsed.v; };
+const baseActs = () => baseParsed().acts;
+const baseId = (act, i) => 'base_' + act.replace(/[^0-9A-Za-z가-힣]/g, '') + '_' + String(i).padStart(3, '0');
+const baseLoaded = act => { const h = baseId(act, 0).slice(0, -3); return visLines().some(l => l.id.startsWith(h)); };
+async function putAll(ops) { // 한꺼번에 저장하고, 막히면 한 줄씩 저장
+  try { for (let i = 0; i < ops.length; i += 400) await DB.batch(ops.slice(i, i + 400)); }
+  catch (e) { console.warn('batch', e); await Promise.all(ops.map(o => DB.set(o.path, o.data, o.merge !== false))); }
+}
+async function openLoad(first = '') {
+  const acts = baseActs(), names = Object.keys(acts); if (!names.length) return toast('선생님이 아직 교과서 대본을 올리지 않았어요', 'err');
+  let act = acts[first] ? first : acts[W.meta.scene || W.group?.scene] ? (W.meta.scene || W.group.scene) : names[0], mode = 'new'; const had = visLines().length > 0;
+  const paint = bg => { const again = baseLoaded(act); if (!had) mode = 'new'; else if (mode === 'new' || (again && mode === 'add')) mode = again ? 'reset' : 'add';
+    $('#ldBox', bg).innerHTML = `<label class="lab">어느 장을 불러올까요?</label><div class="row wrap">${names.map(n => `<button class="btn ${n === act ? 'pri' : ''}" data-la="${esc(n)}">${esc(n)} <span class="small">(${acts[n].length}줄)</span></button>`).join('')}</div>
+      ${had ? `<label class="lab mt">지금 있는 대본은 어떻게 할까요?</label><div class="col" style="gap:8px">${again ? '' : `<label class="row"><input type="radio" name="ldm" value="add" ${mode === 'add' ? 'checked' : ''} style="width:20px;height:20px"> 그대로 두고 아래에 이어 붙이기</label>`}<label class="row"><input type="radio" name="ldm" value="reset" ${mode === 'reset' ? 'checked' : ''} style="width:20px;height:20px"> 지우고 새로 불러오기</label></div>${mode === 'reset' ? '<div class="warnbox small mt">⚠️ 모둠이 지금까지 쓰고 고친 줄이 모두 지워져요. 친구들과 먼저 의논해요.</div>' : ''}${again ? `<p class="small muted">${esc(act)}은 이미 불러왔어요.</p>` : ''}` : ''}
+      <p class="small muted">불러온 대본은 시작점이에요. 대사를 바꾸고, 새 인물과 지문을 넣어 우리 모둠만의 극본으로 만들어요. 불러온 줄은 '교과서 원문'으로 표시되고, 고친 사람의 번호가 함께 남아요.</p>`;
+    $$('[data-la]', bg).forEach(b => b.onclick = () => { act = b.dataset.la; mode = 'new'; paint(bg); }); $$('[name="ldm"]', bg).forEach(r => r.onchange = () => { mode = r.value; paint(bg); }); };
+  const ok = await modal({ title: '📥 교과서 대본 불러오기', body: '<div id="ldBox"></div>', actions: [{ label: '취소', value: null }, { label: '불러오기', cls: 'pri', value: 1 }], onOpen: paint }); if (!ok) return;
+  if (mode !== 'reset' && baseLoaded(act)) return toast(`친구가 방금 ${act}을 불러왔어요`, 'ok');
+  if (mode === 'new' && visLines().length) mode = 'add';
+  const { c, g } = wPath(), lp = id => `${P.lines(c, g)}/${id}`, at = Date.now(), old = visLines(), start = mode === 'add' ? (old[old.length - 1]?.order || 0) : 0;
+  const rows = [{ type: 'scene', speaker: '', text: act }, ...acts[act]].map((r, i) => ({ id: baseId(act, i), data: { ...r, order: start + (i + 1) * 1000, author: '교과서', createdAt: at, updatedAt: at } }));
+  const ids = new Set(rows.map(r => r.id)), gone = mode === 'reset' ? old.filter(l => !ids.has(l.id)) : [];
+  const prev = [...rows.map(r => r.id), ...gone.map(l => l.id)].map(id => { const l = W.lines.find(x => x.id === id); if (!l) return [id, null]; const { id: _, editing, ...d } = l; return [id, d]; });
+  const chars = {}, have = new Set([...liveChars().map(x => x.name), '해설자']); acts[act].forEach(r => { if (r.speaker && !have.has(r.speaker)) { have.add(r.speaker); chars['c' + rid(5)] = { name: r.speaker, at }; } });
+  setWSave('ing', '불러오는 중…'); const metaP = { scene: W.meta.scene || act, ...(Object.keys(chars).length ? { chars } : {}), ...(!W.meta.setting && baseParsed().info ? { setting: baseParsed().info } : {}) };
+  W.undo.push({ kind: 'load', prev }); saveMeta(metaP); if (!W.meta.scene) DB.set(P.group(c, g), { scene: act }).catch(() => { });
+  putAll([...rows.map(r => ({ path: lp(r.id), data: r.data, merge: false })), ...gone.map(l => ({ path: lp(l.id), data: { deleted: true, deletedBy: W.who, updatedAt: at }, merge: true }))]).then(() => { setWSave('ok', '불러왔어요'); toast(`${act} 대본을 불러왔어요. 자유롭게 고쳐 보세요!`, 'ok'); }).catch(e => { setWSave('', '저장 실패'); toast('불러오지 못했어요: ' + DB.errCode(e), 'err'); });
+  logContrib('load', { after: act });
+}
+
+/* ---------- 말로 쓰기 (음성 인식) ---------- */
+const VoiceAPI = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+const voiceOk = () => !!VoiceAPI();
+const voiceHelp = (why = '이 브라우저에서는 🎤 단추를 쓸 수 없어요.') => modal({ title: '🎤 말로 쓰는 다른 방법', body: `<p style="line-height:1.8;margin:0">${why}</p><ol style="line-height:1.9"><li>대사 칸을 눌러 자판을 열어요.</li><li>자판 아래쪽의 <b>마이크 그림</b>을 눌러요.</li><li>또박또박 말하면 글자가 써져요.</li></ol><p class="small muted">마이크 그림이 없으면 선생님께 말해요. (아이패드 설정 → 일반 → 키보드 → 받아쓰기 켜기 / 사파리의 마이크 허용)</p>`, actions: [{ label: '알겠어요', cls: 'pri', value: 1 }] });
+const lineInp = id => $(`.ln[data-id="${id}"] textarea, .ln[data-id="${id}"] input`);
+function voicePaint() {
+  const v = W.voice; $$('.ln.listening').forEach(e => { if (e.dataset.id !== v?.id) { e.classList.remove('listening'); const m = $('[data-mic]', e); if (m) m.textContent = '🎤'; } }); if (!v) return;
+  const inp = lineInp(v.id); if (!inp) return; const row = inp.closest('.ln'); row.classList.add('listening'); const m = $('[data-mic]', row); if (m) m.textContent = '⏹ 그만';
+  if (v.text != null && inp.value !== v.text) { inp.value = v.text; inp.oninput(); }
+}
+function startVoice(id, pos = null) {
+  stopVoice(); const inp = lineInp(id); if (!inp) return; inp.onfocus();
+  const val = inp.value, a = pos ? val.slice(0, pos[0]) : val, b = pos ? val.slice(pos[1]) : ''; const rec = new (VoiceAPI())(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  const v = W.voice = { id, rec, text: null };
+  rec.onresult = e => { if (W.voice !== v) return; const said = [...e.results].map(r => r[0].transcript.trim()).filter(Boolean).join(' '); if (!said) return; v.text = a + (a && !/\s$/.test(a) ? ' ' : '') + said + (b && !/^\s/.test(b) ? ' ' : '') + b; voicePaint(); };
+  rec.onerror = e => { if (W.voice !== v) return; const c = e.error; if (/not-allowed|service-not-allowed|language/.test(c)) voiceHelp('마이크나 받아쓰기가 허용되지 않았어요.'); else if (c === 'audio-capture') toast('마이크를 찾을 수 없어요', 'err'); else if (c === 'network') toast('음성 인식 서버에 연결하지 못했어요', 'err'); else if (c === 'no-speech') toast('목소리가 들리지 않았어요. 다시 눌러 보세요'); };
+  rec.onend = () => { if (W.voice === v) stopVoice(); };
+  try { rec.start(); toast('듣고 있어요. 다 말하면 [⏹ 그만]을 눌러요', 'ok'); } catch (e) { W.voice = null; return voiceHelp('음성 인식을 시작하지 못했어요.'); }
+  voicePaint();
+}
+function stopVoice() { const v = W.voice; if (!v) return; W.voice = null; try { v.rec.stop(); } catch (e) { } voicePaint(); const inp = lineInp(v.id); if (inp?.onblur) { inp.onblur(); renderLines(); } }
+
 function moveLine(id, d) {
   const ls = visLines(), i = ls.findIndex(l => l.id === id), j = i + d; if (j < 0 || j >= ls.length) return; const { c, g } = wPath();
   const a = ls[i], b = ls[j]; DB.batch([{ path: `${P.lines(c, g)}/${a.id}`, data: { order: b.order }, merge: true }, { path: `${P.lines(c, g)}/${b.id}`, data: { order: a.order }, merge: true }]);
@@ -935,6 +1010,7 @@ function undoWork() {
   if (u.kind === 'delete') DB.set(lp(u.id), { deleted: false });
   if (u.kind === 'edit') DB.set(lp(u.id), { text: u.before, editedBy: W.who, updatedAt: Date.now() });
   if (u.kind === 'speaker') DB.set(lp(u.id), { speaker: u.before });
+  if (u.kind === 'load') { putAll(u.prev.map(([id, d]) => d ? { path: lp(id), data: d, merge: false } : { path: lp(id), data: { deleted: true, deletedBy: W.who }, merge: true })); }
   if (u.kind === 'move') DB.batch([{ path: lp(u.a), data: { order: u.ao }, merge: true }, { path: lp(u.b), data: { order: u.bo }, merge: true }]);
   logContrib('undo', { kind: u.kind }); toast('되돌렸어요', 'ok');
 }
@@ -953,7 +1029,7 @@ function renderTasks() {
   $$('[data-tk]', box).forEach(x => x.onchange = () => { DB.set(P.tasks(c, g), { items: { [x.dataset.tk]: { done: x.checked, by: W.who, at: Date.now() } } }); logContrib('task', { target: TASKS.find(t => t[0] === x.dataset.tk)[1], after: x.checked ? '완료' : '미완료' }); });
   $$('[data-to]', box).forEach(x => x.onchange = () => { DB.set(P.tasks(c, g), { items: { [x.dataset.to]: { owner: x.value, by: W.who, at: Date.now() } } }); logContrib('task', { target: TASKS.find(t => t[0] === x.dataset.to)[1], after: '담당 ' + x.value + '번' }); });
 }
-const ACT_NAME = { add: '줄 추가', edit: '내용 수정', delete: '줄 삭제', move: '순서 이동', speaker: '인물 변경', meta: '정보 수정', role: '역할', task: '할 일', undo: '실행 취소', rnote: '리허설 메모', rcheck: '리허설 점검' };
+const ACT_NAME = { add: '줄 추가', edit: '내용 수정', delete: '줄 삭제', move: '순서 이동', speaker: '인물 변경', meta: '정보 수정', role: '역할', task: '할 일', undo: '실행 취소', load: '교과서 대본 불러오기', rnote: '리허설 메모', rcheck: '리허설 점검' };
 function renderHist() {
   const box = $('#pHist'); if (!box) return;
   box.innerHTML = W.contrib.slice(0, 60).map(h => `<div class="hist"><b>${h.no}${h.no === '교사' ? '' : '번'}</b> · ${ACT_NAME[h.action] || h.action} <span class="muted tiny">${fmtTime(h.at)}</span>${h.after || h.before || h.field ? `<div class="tiny muted">${esc(h.field ? h.field + ': ' : '')}${esc(h.after || h.before || '')}</div>` : ''}</div>`).join('') || '<span class="small muted">아직 기록이 없어요</span>';
@@ -1006,7 +1082,7 @@ async function showSelf() {
   $('#sSubmit').onclick = async () => { save.flush(); const miss = SELF_Q.filter(([k]) => !$('#sq_' + k).value.trim()); if (miss.length > 2) return toast('질문에 더 답해 주세요', 'err'); await DB.set(P.selfRef(S.classId, S.no), { submitted: true, submittedAt: Date.now() }); S.selfRef.submitted = true; updSummary(); toast('제출했어요. 멋진 공연이었어요! 👏', 'ok'); showHub(); };
 }
 
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { const a = document.activeElement; if (a?.closest?.('.ln')) a.blur(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopVoice(); const a = document.activeElement; if (a?.closest?.('.ln')) a.blur(); } });
 
 /* ---------- 차시별 수업 운영 안내 (교사용) ---------- */
 const LESSON_GUIDE = [
@@ -1098,7 +1174,7 @@ async function tLogin() {
 function tShell(inner) {
   const b = (id, l) => `<button data-tt="${id}" class="${T.tab === id ? 'on' : ''}">${l}</button>`;
   return `<div class="t-shell"><div class="t-side"><div class="brand">🎭 TEACHER ADMIN<small>STORY TO STAGE · 국어 6단원</small></div><button data-tt="classes" class="${!T.cid ? 'on' : ''}">🏫 학급 목록</button>
-    ${T.cid ? `<div class="tiny" style="color:#9a92a6;padding:12px 12px 4px;font-weight:800">${esc(T.cls?.name || '')} · ${esc(T.cls?.code || '')}</div>${b('overview', '📊 전체 현황')}${b('groups', '👥 모둠 관리')}${b('perform', '🎬 공연 진행')}${b('roster', '📋 학생 명단')}${b('detail', '🧑‍🎓 학생별 평가')}${b('comments', '📝 학기말 종합의견')}${b('export', '⬇️ 내보내기')}${b('settings', '⚙️ 설정')}` : ''}<button data-tt="guideTop" class="${T.tab === 'guide' ? 'on' : ''}">📘 수업 운영 안내</button>
+    ${T.cid ? `<div class="tiny" style="color:#9a92a6;padding:12px 12px 4px;font-weight:800">${esc(T.cls?.name || '')} · ${esc(T.cls?.code || '')}</div>${b('overview', '📊 전체 현황')}${b('groups', '👥 모둠 관리')}${b('base', '📥 교과서 대본')}${b('perform', '🎬 공연 진행')}${b('roster', '📋 학생 명단')}${b('detail', '🧑‍🎓 학생별 평가')}${b('comments', '📝 학기말 종합의견')}${b('export', '⬇️ 내보내기')}${b('settings', '⚙️ 설정')}` : ''}<button data-tt="guideTop" class="${T.tab === 'guide' ? 'on' : ''}">📘 수업 운영 안내</button>
     <div class="grow"></div><button id="tLogout">🚪 나가기</button><div class="tiny" style="color:#6f6880;padding:8px 12px">${DB.mode === 'demo' ? '데모 모드 (이 기기에만 저장)' : 'Firebase 연결됨'} · 시니나</div></div><div class="t-main">${inner}</div></div>`;
 }
 function bindTShell() {
@@ -1154,7 +1230,7 @@ async function loadClass() {
 const sName = no => T.roster.find(r => r.id === no)?.name || '';
 const sLabel = no => `${no}번${sName(no) ? ' ' + sName(no) : ''}`;
 const groupOf = no => T.groups.find(g => (g.members || []).includes(no));
-async function renderTab() { tClear(); app().innerHTML = tShell('<p class="muted">불러오는 중…</p>'); bindTShell(); if (['overview', 'detail', 'comments', 'export'].includes(T.tab)) { try { await loadClass(); } catch (e) { } app().innerHTML = tShell('<p class="muted">불러오는 중…</p>'); bindTShell(); } ({ overview: tOverview, groups: tGroups, perform: tPerform, roster: tRoster, detail: tDetail, comments: tComments, export: tExport, settings: tSettings, guide: tGuide })[T.tab](); }
+async function renderTab() { tClear(); app().innerHTML = tShell('<p class="muted">불러오는 중…</p>'); bindTShell(); if (['overview', 'detail', 'comments', 'export'].includes(T.tab)) { try { await loadClass(); } catch (e) { } app().innerHTML = tShell('<p class="muted">불러오는 중…</p>'); bindTShell(); } ({ overview: tOverview, groups: tGroups, base: tBase, perform: tPerform, roster: tRoster, detail: tDetail, comments: tComments, export: tExport, settings: tSettings, guide: tGuide })[T.tab](); }
 
 /* ---------- 모둠별 진행 정보 ---------- */
 async function groupStats(g) {
@@ -1214,6 +1290,17 @@ async function openGroupView(gid) {
   $$('[data-gt]').forEach(b => b.onclick = () => { $$('[data-gt]').forEach(x => x.classList.toggle('on', x === b)); tClear(); ({ script: showScript, contrib: showContrib, reh: showReh })[b.dataset.gt](); });
   $('#gvBack').onclick = () => { tClear(); T.tab = 'groups'; renderTab(); };
   showScript();
+}
+
+/* ---------- 교과서 대본 올리기 ---------- */
+function tBase() {
+  $('.t-main').innerHTML = `<div class="t-head"><h1>📥 교과서 대본</h1><label class="btn pri" style="cursor:pointer">📂 대본 파일(.txt) 고르기<input type="file" id="bsFile" accept=".txt,text/plain" style="display:none"></label><button class="btn sage" id="bsSave">저장하고 학생에게 열기</button></div>
+    <div class="warnbox small" style="margin-bottom:12px">여기에 올린 대본은 이 학급에 입장한 학생만 볼 수 있어요. 학생은 작업실에서 장을 골라 불러온 뒤 고쳐 써요.<br><b>쓰는 방법:</b> <code># 1장</code>으로 장을 나누고, 대사는 <code>인물: 말</code>, 따로 있는 지문은 <code>(지문)</code>, 해설은 <code>해설: 내용</code>으로 한 줄씩 써요.</div>
+    <div class="grid2"><div class="card flat"><textarea class="inp" id="bsText" rows="22" style="font-family:var(--serif);line-height:1.7" placeholder="대본 파일을 고르거나 여기에 붙여 넣어요">${esc(T.cls.baseScript?.text || '')}</textarea></div><div class="card flat"><b>미리 보기</b><div id="bsPrev" class="mt"></div></div></div>`;
+  const ta = $('#bsText'); const prev = () => { const { info, acts } = parseBase(ta.value); $('#bsPrev').innerHTML = (info ? `<p class="small muted">${esc(info)}</p>` : '') + (Object.entries(acts).map(([k, r]) => `<div class="row" style="padding:8px 0;border-bottom:1px dashed var(--line)"><b class="serif" style="font-size:18px">${esc(k)}</b><span class="chip">대사 ${r.filter(x => x.type === 'line').length}</span><span class="chip gray">지문 ${r.filter(x => x.type === 'dir').length}</span></div><div class="small muted">인물: ${[...new Set(r.map(x => x.speaker).filter(Boolean))].map(esc).join(', ')}</div>`).join('') || '<span class="small muted">아직 대본이 없어요</span>'); };
+  ta.oninput = prev; prev();
+  $('#bsFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; ta.value = await f.text(); prev(); toast('파일을 읽었어요. [저장하고 학생에게 열기]를 눌러 주세요', 'ok'); };
+  $('#bsSave').onclick = async () => { const text = ta.value.trim(); if (text && !Object.keys(parseBase(text).acts).length) return toast("'# 1장'처럼 장 이름이 있어야 해요", 'err'); if (text.length > 100000) return toast('대본이 너무 길어요', 'err'); const b = $('#bsSave'); b.disabled = true; try { await withTimeout(DB.set(P.cls(T.cid), { baseScript: { text, at: Date.now() } }), 15000); T.cls.baseScript = { text }; toast(text ? '저장했어요. 이제 학생이 불러올 수 있어요' : '교과서 대본을 비웠어요', 'ok'); } catch (e) { toast('저장하지 못했어요: ' + DB.errCode(e), 'err'); } b.disabled = false; };
 }
 
 /* ---------- 공연 진행 ---------- */
@@ -1324,7 +1411,7 @@ ${B.aud.length ? B.aud.map(a => `● ${T.groups.find(g => g.id === a.id)?.name |
 [평가 항목 3 자료 — 개인 참여]
 소속: ${B.g?.name || '없음'} / 맡은 인물: ${B.role?.character || '-'} / 담당: ${(B.role?.duties || []).join(', ') || '-'}
 개인 작업 기록: 줄 추가 ${k('add')}, 수정 ${k('edit')}, 삭제 ${k('delete')}, 이동 ${k('move')}, 역할·할 일 ${k('role') + k('task')}, 리허설 점검·메모 ${k('rcheck') + k('rnote')}
-이 학생이 쓰거나 고친 대본 줄:
+이 학생이 쓰거나 고친 대본 줄 ([수정함]은 교과서 원문이나 친구가 쓴 줄을 고친 것이므로, 줄 전체를 직접 쓴 것으로 보지 말고 수정 기록을 함께 볼 것):
 ${myLines.join('\n') || '(없음)'}
 리허설 메모: ${B.rnotes.filter(n => n.no === B.no).map(n => n.kind + ': ' + n.text).join(' / ') || '(없음)'}
 자기 성찰:
@@ -1332,8 +1419,11 @@ ${SELF_Q.map(([key, q]) => `${q} → ${B.self[key] || '-'}`).join('\n')}
 교사 관찰 기록:
 ${obs || '(없음 — 발표 태도는 판단하지 말고 교사 확인 필요로 표시)'}
 
-[모둠 공동 대본 — 참고용, 개인 점수의 직접 근거로 쓰지 말 것]
-${scriptText(B.gs?.meta, B.lines).slice(0, 3000)}
+이 학생의 수정 전→후 기록:
+${B.my.filter(h => h.action === 'edit').slice(0, 25).map(h => `${h.before || '(빈 줄)'} → ${h.after || '(지움)'}`).join('\n') || '(없음)'}
+
+[모둠 공동 대본 — 참고용, 개인 점수의 직접 근거로 쓰지 말 것. '작성 교과서'는 불러온 교과서 원문이므로 학생이 쓴 것으로 평가하지 말 것]
+${scriptText(B.gs?.meta, B.lines).slice(0, 6000)}
 
 [출력 JSON]
 {"i1":{"score":0,"reason":"근거(어떤 답에서 무엇을 확인했는지)"},"i2":{"score":0,"reason":"근거"},"i3":{"score":0,"reason":"근거"},
